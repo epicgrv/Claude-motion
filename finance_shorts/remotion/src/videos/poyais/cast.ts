@@ -69,9 +69,9 @@ const HOLDS = {
 // ---------------- effects ----------------
 const stamp = (out: Stage, t: number, t0: number, p: V3) => {
   if (t < t0) return; const k = Math.min(1, (t - t0) / 0.12), sc = 1 + 0.6 * (1 - k);
-  out.fx.push({ key: "stamp", cw: 900, ch: 300, x: p[0], y: p[1], z: p[2], w: 1.05 * sc, h: 0.35 * sc, flat: true, rot: 0.18, draw: (pp) => {
+  out.fx.push({ key: "stamp", cw: 900, ch: 300, x: p[0], y: p[1], z: p[2], w: 0.78 * sc, h: 0.26 * sc, flat: true, rot: 0.18, draw: (pp) => {
     const g = pp.g; g.strokeStyle = "#d62f3a"; g.lineWidth = 22; g.beginPath(); g.roundRect(24, 24, 852, 252, 30); g.stroke();
-    g.fillStyle = "#d62f3a"; g.font = '900 132px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("DOESN'T EXIST", 450, 158);
+    g.fillStyle = "#d62f3a"; g.font = '900 104px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; const mw = g.measureText("DOESN'T EXIST").width; g.save(); g.translate(450, 156); g.scale(Math.min(1, 780 / mw), 1); g.fillText("DOESN'T EXIST", 0, 0); g.restore();
     g.globalCompositeOperation = "destination-out"; for (let i = 0; i < 140; i++) { g.beginPath(); g.arc(hh(i, 1) * 900, hh(i, 2) * 300, 2 + hh(i, 3) * 7, 0, 7); g.fill(); } g.globalCompositeOperation = "source-over";
   } });
 };
@@ -193,7 +193,9 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
     }
     case 12: {
       P("CLERK", CLERK, 20, [BOND - 1.7, 0, -5.0], { expr: "smile", look: 0.4, armL: HIP, armR: t < CERT_T ? PRESENT : HIP });
-      P("SHOE", SHOE, 21, [BOND - 0.7, 0, -2.6], { expr: t > CERT_T ? "laugh" : "smile", look: -0.2, armL: HIP, armR: t > CERT_T ? PRESENT : REST, hold: t > CERT_T ? HOLDS.cert() : undefined, bounce: t > CERT_T ? Math.max(0, Math.sin(t * 7)) * 0.5 : 0 });
+      const sp: V3 = [BOND - 0.75, 0, -2.6];
+      P("SHOE", SHOE, 21, sp, { expr: t > CERT_T ? "laugh" : "smile", look: -0.2, armL: HIP, armR: t > CERT_T ? PRESENT : REST, bounce: t > CERT_T ? Math.max(0, Math.sin(t * 7)) * 0.5 : 0 });
+      if (t > CERT_T) { const k = sm((t - CERT_T) / 0.25); out.fx.push({ key: "certFx", cw: 600, ch: 440, x: sp[0] + 0.62, y: 1.18 + 0.03 * Math.max(0, Math.sin(t * 7)), z: sp[2] + 0.25, w: 0.72 * (0.6 + 0.4 * k), h: 0.53 * (0.6 + 0.4 * k), rot: -0.06, draw: (pp) => { const g = pp.g; g.drawImage(HOLDS.cert().img, 0, 0); } }); }
       break;
     }
     case 13: {

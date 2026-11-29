@@ -18,13 +18,13 @@ const T = TABLE_Y;
 const IN = { light: "golden" as Light, dof: 0, sunAz: 150, sunEl: 62 };     // warm interiors (candle / lamp light)
 const DAY = { light: "day" as Light, dof: 0, sunAz: 120, sunEl: 45 };
 export const SHOTS: Shot[] = [
-  { id: 1, name: "a country rises from the map", s: 0, e: 4.6, ...IN, cam: { p0: [MAP, T + 1.75, -0.25], l0: [MAP, T, -2.25], p1: [MAP, T + 1.45, -0.55], l1: [MAP, T, -2.25], fov: [50, 46], ease: "o" } },
+  { id: 1, name: "a country rises from the map", s: 0, e: 4.6, ...IN, cam: { p0: [MAP + 0.22, T + 1.75, -0.25], l0: [MAP + 0.22, T, -2.25], p1: [MAP + 0.24, T + 1.45, -0.55], l1: [MAP + 0.24, T, -2.25], fov: [50, 46], ease: "o" } },
   { id: 2, name: "London 1822", s: 4.6, e: 6.5, ...IN, cam: { p0: [BALL, 2.4, 6.0], l0: [BALL, 2.0, -6], p1: [BALL, 2.2, 4.6], l1: [BALL, 1.9, -6], fov: [56, 54] } },
   { id: 3, name: "the war hero arrives", s: 6.5, e: 10.8, ...IN, cam: { p0: [BALL + 0.4, 1.7, 3.2], l0: [BALL, 1.45, -2.5], p1: [BALL + 0.3, 1.65, 2.4], l1: [BALL, 1.45, -2.5], fov: [48, 46] } },
   { id: 4, name: "prince of Poyais", s: 10.8, e: 14.0, ...IN, cam: { p0: [BALL + 0.1, 1.72, 1.6], l0: [BALL, 1.6, -1.0], p1: [BALL + 0.1, 1.72, 1.25], l1: [BALL, 1.62, -1.0], fov: [44, 42], ease: "o" } },
   { id: 5, name: "a paradise", s: 14.0, e: 16.2, ...DAY, cam: { p0: [PARA, 4.5, 26], l0: [PARA, 4.0, -10], p1: [PARA, 4.0, 22], l1: [PARA, 4.0, -10], fov: [56, 54] } },
   { id: 6, name: "maps and a guidebook", s: 16.2, e: 18.2, ...IN, cam: { p0: [MAP - 0.95, T + 0.8, -1.3], l0: [MAP - 1.05, T, -2.2], p1: [MAP - 0.95, T + 0.72, -1.45], l1: [MAP - 1.05, T, -2.2], fov: [46, 44] } },
-  { id: 7, name: "cathedral, opera house, bank", s: 18.2, e: 21.9, ...DAY, cam: { p0: [PARA - 9, 3.0, 9], l0: [PARA - 7, 4.5, -8], p1: [PARA + 7, 3.0, 9], l1: [PARA + 7.5, 4.5, -8], fov: [52, 52], ease: "io" } },
+  { id: 7, name: "cathedral, opera house, bank", s: 18.2, e: 21.9, ...DAY, cam: { p0: [PARA - 7.5, 3.4, 11], l0: [PARA - 7, 4.5, -8], p1: [PARA + 7, 3.4, 11], l1: [PARA + 7.5, 4.5, -8], fov: [52, 52], ease: "io" } },
   { id: 8, name: "rivers of gold", s: 21.9, e: 25.0, ...DAY, cam: { p0: [PARA + 0.4, 1.2, 9.5], l0: [PARA + 0.2, 0.2, 4.0], p1: [PARA + 0.3, 1.0, 8.4], l1: [PARA + 0.2, 0.15, 4.0], fov: [48, 46], ease: "o" } },
   { id: 9, name: "investors go crazy", s: 25.0, e: 26.5, ...IN, cam: { p0: [BOND, 1.9, 4.4], l0: [BOND, 1.4, -3], p1: [BOND, 1.85, 3.6], l1: [BOND, 1.4, -3], fov: [54, 52] } },
   { id: 10, name: "Poyais bonds", s: 26.5, e: 31.4, ...IN, cam: { p0: [BOND - 1.2, 1.95, -2.55], l0: [BOND - 1.2, 1.12, -3.55], p1: [BOND - 1.2, 1.85, -2.7], l1: [BOND - 1.2, 1.12, -3.55], fov: [46, 44] } },
