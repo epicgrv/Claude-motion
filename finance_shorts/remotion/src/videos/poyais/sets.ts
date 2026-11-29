@@ -1,0 +1,391 @@
+// "The Country That Didn't Exist" world (our own designs, period look, no real logos):
+//  - MAP (x = 0): MacGregor's office: big parchment map of "POYAIS" on a table, a miniature dream city that rises out of
+//    the map, the guidebook, quill, globe, bookshelves, a rainy London window
+//  - BALL (x = 200): a London ballroom (columns, chandeliers, tall windows)
+//  - PARA (x = 400): the imagined paradise: cathedral, opera house, bank, palms, a river with gold nuggets
+//  - BOND (x = 600): the Poyais loan office: counter, posters, bond certificate, a money printing press, the shoemaker's trunk
+//  - HARB (x = 800): a harbour at dusk with a sailing ship, and open sea
+//  - JUNG (x = 1000): the "capital": a beach and pure jungle with hand-made signs nailed to trees, a swamp, a modern desk
+//  - COURT (x = 1200): a Paris salon (left) + a courtroom; VEN (x = 1400): a sunny Caracas plaza
+import * as THREE from "three";
+import { lam, boxGeo, Batch, V } from "../bridge/build";
+import { ctex } from "../bridge/paint";
+import { woodFloor, signTex, wallPaint, woodPanel, marble, carpet } from "../pepsi/tex";
+import { DynTex } from "../silver/places";
+
+export type V3 = [number, number, number];
+export const MAP = 0, BALL = 200, PARA = 400, BOND = 600, HARB = 800, JUNG = 1000, COURT = 1200, VEN = 1400;
+export const TABLE_Y = 0.95;
+/** where the dream city stands on the map (= the "ST. JOSEPH" star on the map texture) */
+export const CITY_ON_MAP: V3 = [MAP + 0.28, TABLE_Y + 0.006, -2.23];
+/** the modern phone lying on the map (shots 24-25) and on the jungle desk (shot 26) */
+export const PHONE_MAP: V3 = [MAP + 0.25, TABLE_Y + 0.012, -2.1];
+export const PHONE_JUNG: V3 = [JUNG + 6.2, 0.92, -2.2];
+
+const mesh = (g: THREE.BufferGeometry, m: THREE.Material, cast = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; return o; };
+const col = (key: string, c: string) => lam("py_" + key, () => ({ color: c }));
+const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; return o; };
+const box = (w: number, h: number, d: number, m: THREE.Material) => mesh(new THREE.BoxGeometry(w, h, d), m);
+const cyl = (r0: number, r1: number, h: number, m: THREE.Material, seg = 16) => mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m);
+const glow = (c: string) => new THREE.MeshBasicMaterial({ color: c });
+const pic = (t: THREE.Texture) => new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide });
+const picL = (key: string, t: () => THREE.Texture) => lam("py_" + key, () => ({ map: t() }));
+const plane = (w: number, h: number, m: THREE.Material) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+const SERIF = 'Georgia, "DejaVu Serif", "Liberation Serif", serif';
+/** geometry helper: transformed copy */
+const G = (geo: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) =>
+  geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)));
+
+// ---------- painted textures ----------
+const parchment = (g: CanvasRenderingContext2D, w: number, h: number, r: () => number) => {
+  const p = g.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.7); p.addColorStop(0, "#f3e3bd"); p.addColorStop(1, "#d9bf8a");
+  g.fillStyle = p; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(120,80,30,${0.03 + r() * 0.05})`; g.beginPath(); g.arc(r() * w, r() * h, 4 + r() * 30, 0, 7); g.fill(); }
+};
+/** the Poyais map: sea, coast, mountains, a river, the "capital" star, compass, cartouche */
+const mapTex = () => ctex("py_map", 2048, 1170, (g, r) => {
+  const W = 2048, H = 1170; parchment(g, W, H, r);
+  // land mass (right / lower part), sea top-left
+  const coast: [number, number][] = [];
+  for (let i = 0; i <= 40; i++) { const u = i / 40; coast.push([150 + u * 1850, 170 + 260 * Math.sin(u * 3.1) * (1 - u) + 60 * Math.sin(u * 19) + 30 * r()]); }
+  g.fillStyle = "#cfdcb2"; g.beginPath(); g.moveTo(150, H); coast.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(W, H); g.closePath(); g.fill();
+  g.strokeStyle = "#5a3b22"; g.lineWidth = 6; g.beginPath(); coast.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+  g.strokeStyle = "rgba(60,110,140,.35)"; g.lineWidth = 3; for (let k = 1; k < 5; k++) { g.beginPath(); coast.forEach(([x, y], i) => (i ? g.lineTo(x, y - k * 22) : g.moveTo(x, y - k * 22))); g.stroke(); }
+  // forest dots + mountains
+  for (let i = 0; i < 160; i++) { const x = 250 + r() * 1750, y = 520 + r() * 600; g.fillStyle = "rgba(70,110,60,.45)"; g.beginPath(); g.arc(x, y, 9 + r() * 8, 0, 7); g.fill(); }
+  for (let i = 0; i < 12; i++) { const x = 300 + i * 150 + r() * 40, y = 1000 + r() * 60; g.fillStyle = "#b89a6a"; g.strokeStyle = "#5a3b22"; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 50, y); g.lineTo(x, y - 80); g.lineTo(x + 50, y); g.closePath(); g.fill(); g.stroke(); }
+  // river from the mountains to the sea, past the capital
+  g.strokeStyle = "#4f8fb8"; g.lineWidth = 12; g.beginPath(); g.moveTo(900, 1000); g.bezierCurveTo(1000, 800, 1300, 700, 1230, 520); g.bezierCurveTo(1180, 400, 1100, 330, 1080, 240); g.stroke();
+  // sea label + waves
+  g.fillStyle = "#3c6f8f"; g.font = `italic 700 54px ${SERIF}`; g.textAlign = "left"; g.fillText("Bay of Honduras", 260, 150);
+  for (let i = 0; i < 14; i++) { const x = 200 + r() * 1100, y = 60 + r() * 200; g.strokeStyle = "rgba(60,110,140,.5)"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 14, 3.4, 6.0); g.stroke(); g.beginPath(); g.arc(x + 26, y, 14, 3.4, 6.0); g.stroke(); }
+  // the capital "ST. JOSEPH" (u .6, v .42)
+  const cx = 0.6 * W, cy = 0.42 * H;
+  g.fillStyle = "#c0262f"; g.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 - Math.PI / 2, rr = k % 2 ? 14 : 34; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fill();
+  g.fillStyle = "#3a2414"; g.font = `700 44px ${SERIF}`; g.textAlign = "center"; g.fillText("St. Joseph", cx, cy + 86);
+  // big title
+  g.fillStyle = "#5a2a16"; g.font = `900 190px ${SERIF}`; g.fillText("POYAIS", 0.42 * W, 0.8 * H);
+  // compass rose
+  const kx = 1830, ky = 980; g.strokeStyle = "#5a3b22"; g.lineWidth = 4; g.beginPath(); g.arc(kx, ky, 90, 0, 7); g.stroke();
+  g.fillStyle = "#5a3b22"; for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; g.beginPath(); g.moveTo(kx + Math.cos(a) * 110, ky + Math.sin(a) * 110); g.lineTo(kx + Math.cos(a + 0.5) * 22, ky + Math.sin(a + 0.5) * 22); g.lineTo(kx + Math.cos(a - 0.5) * 22, ky + Math.sin(a - 0.5) * 22); g.closePath(); g.fill(); }
+  g.font = `900 46px ${SERIF}`; g.fillText("N", kx, ky - 125);
+  // ornate border
+  g.strokeStyle = "#5a3b22"; g.lineWidth = 14; g.strokeRect(20, 20, W - 40, H - 40); g.lineWidth = 4; g.strokeRect(44, 44, W - 88, H - 88);
+});
+const guideTex = () => ctex("py_guide", 512, 680, (g) => {
+  g.fillStyle = "#5a2a16"; g.fillRect(0, 0, 512, 680); g.strokeStyle = "#e8c45a"; g.lineWidth = 10; g.strokeRect(24, 24, 464, 632);
+  g.fillStyle = "#e8c45a"; g.textAlign = "center"; g.font = `900 64px ${SERIF}`; g.fillText("POYAIS", 256, 230);
+  g.font = `700 34px ${SERIF}`; g.fillText("A GUIDE FOR", 256, 330); g.fillText("SETTLERS", 256, 375); g.font = `italic 700 30px ${SERIF}`; g.fillText("London, 1822", 256, 560);
+});
+const booksTex = () => ctex("py_books", 1024, 256, (g, r) => {
+  g.fillStyle = "#2a1810"; g.fillRect(0, 0, 1024, 256);
+  for (let x = 4; x < 1020;) { const w = 18 + r() * 26, h = 170 + r() * 70; g.fillStyle = ["#6a2a26", "#2f4a3a", "#3a3f6a", "#7a5a2a", "#4a2a3a"][Math.floor(r() * 5)]; g.fillRect(x, 256 - h, w, h); g.fillStyle = "rgba(232,196,90,.7)"; g.fillRect(x + 3, 256 - h + 20, w - 6, 5); g.fillRect(x + 3, 256 - 30, w - 6, 4); x += w + 2; }
+});
+const londonRain = () => ctex("py_london", 1024, 1024, (g, r) => {
+  const s = g.createLinearGradient(0, 0, 0, 1024); s.addColorStop(0, "#5a6780"); s.addColorStop(1, "#9aa6b8"); g.fillStyle = s; g.fillRect(0, 0, 1024, 1024);
+  g.fillStyle = "#3f4658"; for (let x = 0; x < 1024;) { const w = 80 + r() * 120, h = 200 + r() * 260; g.fillRect(x, 1024 - h, w, h); for (let k = 0; k < 3; k++) g.fillRect(x + 10 + k * 22, 1024 - h - 30, 10, 30); x += w; }
+  g.fillStyle = "#3a4152"; g.beginPath(); g.arc(560, 640, 120, Math.PI, 0); g.fill(); g.fillRect(440, 640, 240, 400); g.fillRect(548, 470, 24, 60);   // a domed church
+  for (let i = 0; i < 26; i++) { g.fillStyle = "#ffd98a"; g.fillRect(r() * 1024, 700 + r() * 300, 10, 14); }
+  g.strokeStyle = "rgba(220,230,245,.35)"; g.lineWidth = 2; for (let i = 0; i < 220; i++) { const x = r() * 1024, y = r() * 1024; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 8, y + 34); g.stroke(); }
+});
+/** bond certificate (made-up design) */
+const bondTex = () => ctex("py_bond", 1400, 1000, (g, r) => {
+  parchment(g, 1400, 1000, r);
+  g.strokeStyle = "#1f4a3a"; g.lineWidth = 26; g.strokeRect(30, 30, 1340, 940); g.lineWidth = 6; g.strokeRect(70, 70, 1260, 860);
+  for (let i = 0; i < 40; i++) { g.strokeStyle = "rgba(31,74,58,.35)"; g.lineWidth = 3; g.beginPath(); g.arc(700, 520, 180 + i * 4, 0, 7); g.stroke(); }
+  g.fillStyle = "#1f4a3a"; g.textAlign = "center"; g.font = `900 70px ${SERIF}`; g.fillText("KINGDOM OF POYAIS", 700, 200);
+  g.font = `900 110px ${SERIF}`; g.fillStyle = "#7a1f1a"; g.fillText("GOVERNMENT BOND", 700, 380);
+  g.fillStyle = "#1f4a3a"; g.font = `900 230px ${SERIF}`; g.fillText("£100", 700, 650);
+  g.font = `italic 700 50px ${SERIF}`; g.fillText("Six per cent · Interest guaranteed", 700, 780);
+  g.fillStyle = "#c0262f"; g.beginPath(); g.arc(1170, 820, 70, 0, 7); g.fill(); g.fillStyle = "#f3e3bd"; g.font = `900 46px ${SERIF}`; g.fillText("P", 1170, 836);
+});
+/** Poyais bank note (made-up) */
+export const noteDraw = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, v = 0) => {
+  const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, v % 2 ? "#d6e6ef" : "#e2eef2"); gr.addColorStop(1, "#9cc2d2");
+  g.fillStyle = gr; g.strokeStyle = "#1f4a6a"; g.lineWidth = Math.max(3, h * 0.05); g.beginPath(); g.roundRect(x, y, w, h, h * 0.08); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(31,74,106,.7)"; g.lineWidth = Math.max(2, h * 0.025); g.strokeRect(x + w * 0.05, y + h * 0.1, w * 0.9, h * 0.8);
+  g.fillStyle = "#1f4a6a"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${Math.round(h * 0.17)}px ${SERIF}`; g.fillText("BANK OF POYAIS", x + w * 0.5, y + h * 0.3);
+  g.font = `900 ${Math.round(h * 0.34)}px ${SERIF}`; g.fillText("1", x + w * 0.15, y + h * 0.62); g.fillText("1", x + w * 0.85, y + h * 0.62);
+  g.font = `700 ${Math.round(h * 0.15)}px ${SERIF}`; g.fillText("ONE DOLLAR", x + w * 0.5, y + h * 0.7);
+};
+const notesTex = () => ctex("py_notes", 512, 256, (g) => { for (let k = 0; k < 5; k++) { g.save(); g.translate(256, 128); g.rotate(-0.3 + k * 0.15); noteDraw(g, -200, -70, 400, 150, k); g.restore(); } });
+const posterTex = () => ctex("py_poster", 600, 860, (g, r) => {
+  parchment(g, 600, 860, r); g.strokeStyle = "#5a2a16"; g.lineWidth = 12; g.strokeRect(14, 14, 572, 832);
+  g.fillStyle = "#5a2a16"; g.textAlign = "center"; g.font = `900 52px ${SERIF}`; g.fillText("SETTLERS", 300, 120); g.fillText("WANTED!", 300, 180);
+  g.fillStyle = "#2f6a3a"; g.font = `900 64px ${SERIF}`; g.fillText("POYAIS", 300, 290);
+  g.fillStyle = "#3a2414"; g.font = `700 34px ${SERIF}`; ["Rich soil", "Rivers of gold", "A capital city", "with an opera house"].forEach((l, i) => g.fillText(l, 300, 380 + i * 52));
+  g.fillStyle = "#c0262f"; g.font = `900 46px ${SERIF}`; g.fillText("LAND: 4 SHILLINGS", 300, 680); g.fillText("AN ACRE", 300, 735);
+});
+const jungleBack = () => ctex("py_jback", 2048, 512, (g, r) => {
+  g.fillStyle = "#2f5a32"; g.fillRect(0, 0, 2048, 512);
+  for (let i = 0; i < 700; i++) { g.fillStyle = ["#24502a", "#3a6e38", "#2c6034", "#4a7e3a", "#1f4425"][Math.floor(r() * 5)]; g.beginPath(); g.ellipse(r() * 2048, 60 + r() * 452, 30 + r() * 60, 18 + r() * 40, r() * 3, 0, 7); g.fill(); }
+  g.fillStyle = "#3a2a1a"; for (let i = 0; i < 26; i++) { const x = r() * 2048; g.fillRect(x, 300 + r() * 80, 10 + r() * 10, 220); }
+});
+const sand = () => ctex("py_sand", 512, 512, (g, r) => { g.fillStyle = "#d8c08a"; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 1400; i++) { g.fillStyle = r() < 0.5 ? "rgba(150,110,60,.18)" : "rgba(255,240,200,.25)"; g.fillRect(r() * 512, r() * 512, 3, 3); } });
+const mud = () => ctex("py_mud", 512, 512, (g, r) => { g.fillStyle = "#5a4a2e"; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 400; i++) { g.fillStyle = r() < 0.5 ? "rgba(40,60,30,.35)" : "rgba(120,100,60,.3)"; g.beginPath(); g.arc(r() * 512, r() * 512, 3 + r() * 12, 0, 7); g.fill(); } });
+const grassT = () => ctex("py_grass", 512, 512, (g, r) => { g.fillStyle = "#7fbf5a"; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 1600; i++) { g.fillStyle = r() < 0.5 ? "rgba(60,120,50,.3)" : "rgba(200,240,140,.3)"; g.fillRect(r() * 512, r() * 512, 2, 6); } });
+const woodSign = (key: string, lines: string[], sizes?: number[]) => signTex("py_" + key, lines, { bg: "#a9794a", fg: "#2a1a10", border: "#4a2c1a", w: 900, h: 320, sizes: sizes ?? [130], shadow: false, font: SERIF, radius: 12 });
+
+export class Sets {
+  root = new THREE.Group();
+  /** the miniature dream city on the map (scale.y animated: rises / sinks) */
+  mini = new THREE.Group();
+  /** modern phone screen (fake investment app) */
+  appTex = new DynTex(540, 1080);
+  phoneMap = new THREE.Group();
+  goldGlints: THREE.Mesh[] = [];
+  ship = new THREE.Group();
+  shipSea = new THREE.Group();
+
+  constructor() { this.mapRoom(); this.ballroom(); this.paradise(); this.bondOffice(); this.harbour(); this.jungle(); this.court(); this.venezuela(); }
+
+  /** open-front room: floor, back + side walls, a no-shadow ceiling */
+  private room(x0: number, w: number, h: number, d: number, floor: THREE.Material, wall: THREE.Material, ceil = "#2a1c16") {
+    const g = new THREE.Group(), b = new Batch(); this.root.add(g);
+    b.add(boxGeo(V(x0 - w / 2 - 0.3, -0.3, -d), V(x0 + w / 2 + 0.3, 0, 5), 2), floor);
+    b.add(boxGeo(V(x0 - w / 2, 0, -d - 0.3), V(x0 + w / 2, h, -d), 2), wall);
+    for (const s of [-1, 1]) b.add(boxGeo(V(x0 + s * w / 2 - (s > 0 ? 0 : 0.3), 0, -d), V(x0 + s * w / 2 + (s > 0 ? 0.3 : 0), h, 5), 2), wall);
+    b.build(g);
+    const c = box(w + 0.6, 0.2, d + 5, col("ceil" + ceil, ceil)); c.castShadow = false; at(c, x0, h + 0.1, (5 - d) / 2); g.add(c);
+    return g;
+  }
+
+  // ---------- reusable buildings (1 unit = 1 m at scale 1) ----------
+  private cathedral(s: number) {
+    const g = new THREE.Group(), wall = col("cathW", "#f1ead8"), roofM = col("cathR", "#8a4a3a"), gold = col("gold", "#e8c45a"), dark = col("dark", "#2a1c24");
+    g.add(at(box(6, 7, 8, wall), 0, 3.5, 0));
+    const gable = new THREE.Shape([new THREE.Vector2(-3.2, 0), new THREE.Vector2(3.2, 0), new THREE.Vector2(0, 3)]);
+    const gm = mesh(new THREE.ExtrudeGeometry(gable, { depth: 8.2, bevelEnabled: false }), roofM); gm.position.set(0, 7, -4.1); g.add(gm);
+    for (const sx of [-2.6, 2.6]) {
+      g.add(at(box(2, 12, 2, wall), sx, 6, 4.2));
+      const sp = mesh(new THREE.ConeGeometry(1.5, 4, 4), col("spire", "#5a6a8a")); sp.position.set(sx, 14, 4.2); sp.rotation.y = Math.PI / 4; g.add(sp);
+      g.add(at(cyl(0.12, 0.12, 1.2, gold, 6), sx, 16.4, 4.2));
+      for (let k = 0; k < 3; k++) g.add(at(box(0.6, 1.4, 0.1, dark), sx, 4 + k * 3, 5.22));
+    }
+    g.add(at(cyl(1.3, 1.3, 0.12, gold, 24), 0, 8.4, 4.05).rotateX(Math.PI / 2) as THREE.Object3D);
+    g.add(at(box(1.8, 3.2, 0.2, dark), 0, 1.6, 4.05));
+    g.scale.setScalar(s); return g;
+  }
+  private opera(s: number) {
+    const g = new THREE.Group(), wall = col("opW", "#f4e2c0"), gold = col("gold", "#e8c45a");
+    g.add(at(cyl(3.6, 3.6, 5.5, wall, 32), 0, 2.75, 0));
+    const dome = mesh(new THREE.SphereGeometry(3.6, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), col("dome", "#3fa28a")); dome.position.set(0, 5.5, 0); g.add(dome);
+    g.add(at(cyl(0.3, 0.5, 1.4, gold, 12), 0, 9.7, 0));
+    g.add(at(box(6, 0.5, 2.6, wall), 0, 5.6, 3.6));
+    for (let k = 0; k < 4; k++) g.add(at(cyl(0.32, 0.36, 5.3, col("colW", "#fbf4e4"), 14), -2.25 + k * 1.5, 2.65, 4.6));
+    const ped = new THREE.Shape([new THREE.Vector2(-3.2, 0), new THREE.Vector2(3.2, 0), new THREE.Vector2(0, 1.6)]);
+    const pm = mesh(new THREE.ExtrudeGeometry(ped, { depth: 2.4, bevelEnabled: false }), wall); pm.position.set(0, 5.85, 2.5); g.add(pm);
+    g.scale.setScalar(s); return g;
+  }
+  private bankB(s: number, sign: boolean) {
+    const g = new THREE.Group(), wall = col("bkW", "#ece4d2");
+    g.add(at(box(9, 6.5, 6, wall), 0, 3.25, 0));
+    g.add(at(box(10, 0.6, 1.6, wall), 0, 0.3, 3.8)); g.add(at(box(10, 0.7, 2.6, wall), 0, 6.85, 3.3));
+    for (let k = 0; k < 6; k++) g.add(at(cyl(0.34, 0.38, 5.9, col("colW", "#fbf4e4"), 14), -3.75 + k * 1.5, 3.55, 4.2));
+    const ped = new THREE.Shape([new THREE.Vector2(-5, 0), new THREE.Vector2(5, 0), new THREE.Vector2(0, 2)]);
+    const pm = mesh(new THREE.ExtrudeGeometry(ped, { depth: 2.4, bevelEnabled: false }), wall); pm.position.set(0, 7.2, 2.1); g.add(pm);
+    if (sign) { const sg = plane(6.4, 0.9, pic(signTex("py_bankSign", ["BANK OF POYAIS"], { bg: "#1f4a3a", fg: "#e8c45a", w: 1300, h: 180, sizes: [110], shadow: false, font: SERIF }))); sg.position.set(0, 6.85, 4.62); g.add(sg); }
+    g.add(at(box(1.6, 3, 0.2, col("dark", "#2a1c24")), 0, 1.5, 3.05));
+    g.scale.setScalar(s); return g;
+  }
+  private palm(b: Batch, x: number, z: number, h: number, seed: number) {
+    const trunk = col("palmT", "#8a6a44"), leaf = col("palmL", "#3f9a4a"), lean = (hh(seed, 1) - 0.5) * 0.5;
+    for (let k = 0; k < 6; k++) { const u = k / 6, r = 0.22 - u * 0.08; b.add(G(new THREE.CylinderGeometry(r * 0.9, r, h / 6, 8), x + lean * u * u * h * 0.5, (u + 1 / 12) * h, z), trunk); }
+    const tx = x + lean * h * 0.5, ty = h;
+    for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2 + hh(seed, 2); b.add(G(new THREE.SphereGeometry(1, 10, 6), tx + Math.cos(a) * 1.1, ty - 0.25, z + Math.sin(a) * 1.1, 0, -a, -0.35, 1.5, 0.12, 0.38), leaf); }
+    b.add(G(new THREE.SphereGeometry(0.35, 10, 8), tx, ty, z), col("palmC", "#6a8a3a"));
+  }
+  private jTree(b: Batch, x: number, z: number, h: number, seed: number) {
+    const bark = col("bark", "#5a3f28"), leaves = [col("jl0", "#2f7a3a"), col("jl1", "#3f8f3f"), col("jl2", "#256a34")];
+    b.add(G(new THREE.CylinderGeometry(0.22, 0.34, h, 9), x, h / 2, z), bark);
+    for (let k = 0; k < 5; k++) { const a = hh(seed, k) * 6.28, rr = 0.6 + hh(seed, k + 9) * 0.9; b.add(G(new THREE.IcosahedronGeometry(1, 1), x + Math.cos(a) * rr * 0.8, h - 0.2 + hh(seed, k + 3) * 1.2, z + Math.sin(a) * rr * 0.6, 0, a, 0, 1.4 + hh(seed, k + 5), 0.9, 1.3), leaves[(seed + k) % 3]); }
+  }
+  private fern(b: Batch, x: number, z: number, s: number, seed: number) {
+    const m = col("fern", "#3f9a4a");
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + hh(seed, 3); b.add(G(new THREE.SphereGeometry(1, 8, 6), x + Math.cos(a) * 0.45 * s, 0.25 * s, z + Math.sin(a) * 0.45 * s, 0, -a, 0.5, 0.7 * s, 0.08 * s, 0.22 * s), m); }
+  }
+
+  // ================= MAP ROOM =================
+  private mapRoom() {
+    const X = MAP, g = this.room(X, 9, 4.2, 7.5, lam("py_mapFloor", () => ({ map: woodFloor("py_mapFloorW", "#6a4a32") })), lam("py_panel", () => ({ map: woodPanel() })));
+    const b = new Batch(), T = TABLE_Y, wood = col("tableW", "#5a3622"), dk = col("tableD", "#3a2214");
+    // table + legs
+    b.add(boxGeo(V(X - 1.7, T - 0.08, -3.15), V(X + 1.7, T, -1.05), 0), wood);
+    for (const [lx, lz] of [[-1.55, -3.0], [1.55, -3.0], [-1.55, -1.2], [1.55, -1.2]]) b.add(boxGeo(V(X + lx - 0.07, 0, lz - 0.07), V(X + lx + 0.07, T - 0.08, lz + 0.07), 0), dk);
+    // bookshelves (back wall), window with rainy London, candles, globe
+    for (const sx of [-3.0, 3.0]) { b.add(boxGeo(V(X + sx - 1.1, 0, -7.45), V(X + sx + 1.1, 3.4, -7.0), 0), dk); }
+    for (const sx of [-3.0, 3.0]) for (let k = 0; k < 4; k++) { const bk = plane(2.0, 0.62, picL("books", booksTex)); at(bk, X + sx, 0.5 + k * 0.78, -6.98); g.add(bk); }
+    const win = plane(2.0, 2.4, pic(londonRain())); at(win, X, 2.2, -7.48); g.add(win);
+    b.add(boxGeo(V(X - 1.15, 0.92, -7.5), V(X + 1.15, 1.0, -7.3), 0), dk); b.add(boxGeo(V(X - 1.15, 3.4, -7.5), V(X + 1.15, 3.5, -7.3), 0), dk);
+    b.add(boxGeo(V(X - 0.04, 1.0, -7.47), V(X + 0.04, 3.4, -7.44), 0), dk); b.add(boxGeo(V(X - 1.0, 2.15, -7.47), V(X + 1.0, 2.23, -7.44), 0), dk);
+    b.build(g);
+    // map, guidebook, quill + inkpot, candles, globe
+    const map = plane(2.8, 1.6, lam("py_mapM", () => ({ map: mapTex() }))); map.rotation.x = -Math.PI / 2; at(map, X, T + 0.004, -2.1); map.receiveShadow = true; g.add(map);
+    const book = box(0.36, 0.05, 0.48, col("bookC", "#5a2a16")); at(book, X - 1.15, T + 0.025, -2.15, 0.25); g.add(book);
+    const cover = plane(0.34, 0.46, lam("py_guideM", () => ({ map: guideTex() }))); cover.rotation.set(-Math.PI / 2, 0, 0.25); at(cover, X - 1.15, T + 0.052, -2.15); cover.rotation.z = 0.25; g.add(cover);
+    g.add(at(cyl(0.05, 0.06, 0.08, col("ink", "#14101a"), 12), X + 1.2, T + 0.04, -1.5));
+    const quill = mesh(new THREE.ConeGeometry(0.03, 0.42, 6), col("quill", "#f4f1ea")); quill.position.set(X + 1.24, T + 0.24, -1.5); quill.rotation.z = -0.4; g.add(quill);
+    for (const [cx, cz] of [[-1.45, -2.9], [1.45, -2.95]]) { g.add(at(cyl(0.035, 0.035, 0.22, col("candle", "#f4ead0"), 10), X + cx, T + 0.11, cz)); g.add(at(mesh(new THREE.SphereGeometry(0.035, 8, 6), glow("#ffd27a"), false), X + cx, T + 0.26, cz)); }
+    const globe = mesh(new THREE.SphereGeometry(0.32, 24, 16), lam("py_globe", () => ({ map: ctex("py_globeT", 512, 256, (gg, r) => { gg.fillStyle = "#6fa3b8"; gg.fillRect(0, 0, 512, 256); gg.fillStyle = "#d8c08a"; for (let i = 0; i < 9; i++) { gg.beginPath(); gg.ellipse(r() * 512, 40 + r() * 180, 30 + r() * 50, 20 + r() * 40, r(), 0, 7); gg.fill(); } }) })));
+    at(globe, X + 2.6, 1.35, -4.6); g.add(globe); g.add(at(cyl(0.04, 0.12, 1.0, dk, 8), X + 2.6, 0.5, -4.6));
+    // the miniature dream city on the map (rises out of it in the hook)
+    const s = 0.035, m = this.mini;
+    m.add(at(this.cathedral(s), -0.2, 0, -0.08)); m.add(at(this.opera(s), 0.12, 0, 0.02)); m.add(at(this.bankB(s * 0.9, false), 0.36, 0, -0.12));
+    const pb = new Batch(); [[-0.42, 0.12], [-0.05, 0.2], [0.26, 0.2], [0.55, 0.05], [-0.35, -0.25]].forEach(([px, pz], i) => this.palm(pb, px / s, pz / s, 6, i)); const pg = new THREE.Group(); pb.build(pg); pg.scale.setScalar(s); m.add(pg);
+    at(m, ...CITY_ON_MAP); m.scale.set(1, 0.001, 1); g.add(m);
+    // modern phone lying on the map (shots 24-25)
+    const ph = this.phoneMap; ph.add(at(box(0.16, 0.012, 0.32, col("phone", "#14101a")), 0, 0, 0));
+    const scr = plane(0.145, 0.295, pic(this.appTex.tex)); scr.rotation.x = -Math.PI / 2; at(scr, 0, 0.0065, 0); ph.add(scr);
+    at(ph, ...PHONE_MAP); ph.rotation.y = 0.18; ph.visible = false; g.add(ph);
+  }
+
+  // ================= BALLROOM =================
+  private ballroom() {
+    const X = BALL, g = this.room(X, 16, 6, 10, lam("py_ballFloor", () => ({ map: woodFloor("py_ballFloorW", "#a8784e") })), lam("py_ballWall", () => ({ map: wallPaint("py_ballWallT", "#e9dcc0", "#b89a6a") })), "#efe6d2");
+    const b = new Batch(), colM = col("colW", "#fbf4e4"), gold = col("gold", "#e8c45a");
+    for (let k = 0; k < 6; k++) { const x = X - 6.5 + k * 2.6; b.add(G(new THREE.CylinderGeometry(0.32, 0.36, 5.6, 16), x, 2.8, -9.4), colM); b.add(boxGeo(V(x - 0.45, 5.6, -9.85), V(x + 0.45, 5.85, -8.95), 0), gold); }
+    for (let k = 0; k < 3; k++) { const w = plane(1.8, 3.6, pic(londonRain())); at(w, X - 5.2 + k * 5.2, 2.7, -9.95); g.add(w); b.add(boxGeo(V(X - 6.15 + k * 5.2, 0.85, -9.99), V(X - 4.25 + k * 5.2, 0.95, -9.85), 0), gold); }
+    b.add(boxGeo(V(X - 8, 0.01, -8), V(X + 8, 0.02, 1), 0), lam("py_ballRug", () => ({ map: carpet("py_ballRugT", "#8a2a35") })));
+    b.build(g);
+    for (const cx of [-4, 0, 4]) { // chandeliers
+      g.add(at(cyl(0.02, 0.02, 1.2, gold, 6), X + cx, 5.4, -3.5));
+      g.add(at(cyl(0.7, 0.4, 0.25, gold, 16), X + cx, 4.75, -3.5));
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.add(at(mesh(new THREE.SphereGeometry(0.06, 8, 6), glow("#fff0c0"), false), X + cx + Math.cos(a) * 0.65, 4.95, -3.5 + Math.sin(a) * 0.65)); }
+    }
+  }
+
+  // ================= PARADISE (the dream) =================
+  private paradise() {
+    const X = PARA, g = new THREE.Group(), b = new Batch(); this.root.add(g);
+    b.add(boxGeo(V(X - 120, -0.2, -120), V(X + 120, 0, 60), 0), lam("py_grassM", () => ({ map: grassT() })));
+    // river running toward the camera with gold nuggets, sea far back
+    b.add(boxGeo(V(X - 1.6, -0.18, -60), V(X + 1.6, 0.02, 30), 0), col("river", "#4fa8d8"));
+    b.add(boxGeo(V(X - 1.8, 0, -60), V(X - 1.6, 0.08, 30), 0), col("bankE", "#d8c08a")); b.add(boxGeo(V(X + 1.6, 0, -60), V(X + 1.8, 0.08, 30), 0), col("bankE", "#d8c08a"));
+    b.add(boxGeo(V(X - 200, -0.3, -160), V(X + 200, 0.01, -110), 0), col("sea", "#3f9ad0"));
+    for (let i = 0; i < 70; i++) { const z = 10 - i * 0.9 + hh(i, 2) * 0.5, x = X + (hh(i, 1) - 0.5) * 2.6; const n = mesh(new THREE.IcosahedronGeometry(0.09 + hh(i, 3) * 0.1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(i % 3 ? "#ffc21a" : "#ffe46a").multiplyScalar(1.25) }), false); n.position.set(x, 0.04, z); n.rotation.set(hh(i, 4) * 3, hh(i, 5) * 3, 0); g.add(n); if (i < 40) this.goldGlints.push(n); }
+    for (let i = 0; i < 24; i++) { const side = i % 2 ? 1 : -1; this.palm(b, X + side * (2.6 + hh(i, 7) * 10), 14 - i * 3.2, 5 + hh(i, 8) * 3, i); }
+    for (let i = 0; i < 9; i++) { const x = X + (hh(i, 11) - 0.5) * 120; b.add(G(new THREE.ConeGeometry(14 + hh(i, 12) * 10, 18 + hh(i, 13) * 14, 7), x, 8, -95 - hh(i, 14) * 10), col("hill", "#6fae6a")); }
+    b.build(g);
+    g.add(at(this.cathedral(1), X - 8.5, 0, -14)); g.add(at(this.opera(1), X + 0.5, 0, -20)); g.add(at(this.bankB(1, true), X + 9.5, 0, -14));
+  }
+
+  // ================= LOAN OFFICE (bonds, printing press, shoemaker) =================
+  private bondOffice() {
+    const X = BOND, g = this.room(X, 12, 4.6, 8, lam("py_bondFloor", () => ({ map: woodFloor("py_bondFloorW", "#7a5234") })), lam("py_bondWall", () => ({ map: wallPaint("py_bondWallT", "#d9e2cf", "#5a7a5a", true) })));
+    const b = new Batch(), wood = col("ctr", "#6a3f26"), top = col("ctrTop", "#4a2c1a");
+    b.add(boxGeo(V(X - 3.4, 0, -4.4), V(X + 1.6, 1.05, -3.7), 0), wood); b.add(boxGeo(V(X - 3.5, 1.05, -4.5), V(X + 1.7, 1.12, -3.6), 0), top);
+    // printing press (right)
+    const iron = col("iron", "#3a3d47"), brass = col("brass", "#c9a24a");
+    b.add(boxGeo(V(X + 2.9, 0, -4.2), V(X + 4.6, 1.0, -2.8), 0), iron);
+    b.add(boxGeo(V(X + 2.95, 1.0, -4.15), V(X + 3.15, 2.4, -2.85), 0), iron); b.add(boxGeo(V(X + 4.35, 1.0, -4.15), V(X + 4.55, 2.4, -2.85), 0), iron);
+    b.add(boxGeo(V(X + 2.9, 2.4, -4.2), V(X + 4.6, 2.65, -2.8), 0), iron);
+    b.add(G(new THREE.CylinderGeometry(0.28, 0.28, 1.3, 20), X + 3.75, 1.45, -3.5, 0, 0, Math.PI / 2), brass);
+    b.add(G(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 8), X + 3.75, 2.0, -2.6, Math.PI / 2, 0, 0), brass);
+    b.add(G(new THREE.TorusGeometry(0.26, 0.035, 8, 24), X + 3.75, 2.0, -1.97), iron);
+    for (let k = 0; k < 4; k++) b.add(G(new THREE.BoxGeometry(0.5, 0.03, 0.03), X + 3.75, 2.0, -1.97, 0, 0, (k * Math.PI) / 4), iron);
+    b.build(g);
+    const ns = plane(1.5, 0.75, pic(notesTex())); ns.rotation.x = -Math.PI / 2; at(ns, X + 3.75, 1.012, -3.5); g.add(ns);
+    const pressSign = plane(1.6, 0.36, pic(signTex("py_press", ["BANK OF POYAIS"], { bg: "#1f4a6a", fg: "#f4f1ea", w: 900, h: 200, sizes: [100], shadow: false, font: SERIF }))); at(pressSign, X + 3.75, 2.53, -2.79); g.add(pressSign);
+    const sg = plane(4.6, 0.8, pic(signTex("py_loan", ["POYAIS LOAN OFFICE"], { bg: "#1f4a3a", fg: "#e8c45a", w: 1400, h: 240, sizes: [130], shadow: false, font: SERIF }))); at(sg, X - 1.0, 3.55, -7.95); g.add(sg);
+    for (const px of [-4.6, 2.6]) { const p = plane(1.2, 1.7, lam("py_posterM", () => ({ map: posterTex() }))); at(p, X + px, 2.2, -7.95); g.add(p); }
+    // bond certificate on the counter (close-up), stack of bonds, inkpot
+    const bond = plane(0.7, 0.5, lam("py_bondM", () => ({ map: bondTex() }))); bond.rotation.x = -Math.PI / 2; at(bond, X - 1.2, 1.124, -4.0); g.add(bond);
+    for (let k = 0; k < 6; k++) { const s2 = plane(0.6, 0.43, lam("py_bondM", () => ({ map: bondTex() }))); s2.rotation.set(-Math.PI / 2, 0, 0.1 * (k % 3)); at(s2, X - 2.6, 1.125 + k * 0.006, -4.05); g.add(s2); }
+    g.add(at(cyl(0.05, 0.06, 0.08, col("ink", "#14101a"), 12), X - 0.5, 1.16, -4.2));
+    // the shoemaker's corner (left): open trunk with tools, a shoe on a last
+    const trunkM = col("trunk", "#7a4a2a"), band = col("trunkB", "#3a2214");
+    g.add(at(box(1.1, 0.5, 0.6, trunkM), X - 3.9, 0.25, -2.4)); g.add(at(box(1.14, 0.06, 0.64, band), X - 3.9, 0.4, -2.4));
+    const lid = box(1.1, 0.6, 0.08, trunkM); lid.position.set(X - 3.9, 0.78, -2.72); lid.rotation.x = -0.25; g.add(lid);
+    g.add(at(box(0.5, 0.12, 0.2, col("shoe", "#2a1a10")), X - 4.05, 0.56, -2.35)); g.add(at(cyl(0.03, 0.03, 0.4, col("hamH", "#8a6a44"), 6), X - 3.65, 0.56, -2.3).rotateZ(1.3) as THREE.Object3D);
+  }
+
+  // ================= HARBOUR + SHIP =================
+  private makeShip(s: number) {
+    const g = new THREE.Group(), hull = col("hull", "#4a2c1a"), trim = col("hullT", "#e8c45a"), sail = col("sail", "#f4ecd8"), mast = col("mast", "#6a4a2a");
+    const hs = new THREE.Shape([new THREE.Vector2(-7, 2), new THREE.Vector2(7.5, 2), new THREE.Vector2(6, 0), new THREE.Vector2(-5.5, 0)]);
+    const hm = mesh(new THREE.ExtrudeGeometry(hs, { depth: 3.2, bevelEnabled: false }), hull); hm.position.set(0, 0, -1.6); g.add(hm);
+    g.add(at(box(14.6, 0.18, 3.3, trim), 0.2, 1.9, 0));
+    for (const [mx, mh] of [[-3.5, 11], [1.5, 13], [5.5, 9]] as [number, number][]) {
+      g.add(at(cyl(0.16, 0.2, mh, mast, 8), mx, 2 + mh / 2, 0));
+      for (let k = 0; k < 3; k++) { const w = 4.4 - k * 0.9, h = mh * 0.24; const sl = box(0.06, h, w, sail); sl.position.set(mx + 0.25, 3 + k * mh * 0.28 + h / 2, 0); g.add(sl); }
+    }
+    g.add(at(box(0.05, 0.6, 1.0, col("flagR", "#c0262f")), 1.5, 15.3, 0));
+    g.scale.setScalar(s); return g;
+  }
+  private harbour() {
+    const X = HARB, g = new THREE.Group(), b = new Batch(); this.root.add(g);
+    b.add(boxGeo(V(X - 200, -0.6, -200), V(X + 200, -0.4, 60), 0), col("seaD", "#2f5f8a"));
+    b.add(boxGeo(V(X - 14, -0.6, 2), V(X + 4, 0.6, 9), 0), lam("py_dock", () => ({ map: woodFloor("py_dockW", "#7a5a3a") })));
+    for (let k = 0; k < 8; k++) b.add(G(new THREE.CylinderGeometry(0.18, 0.18, 2.2, 8), X - 13 + k * 2.3, -0.2, 2.1), col("post", "#4a3424"));
+    for (let k = 0; k < 4; k++) b.add(boxGeo(V(X - 12 + k * 2.6, 0.6, 4), V(X - 11 + k * 2.6, 1.4, 5), 0), col("crate", "#a9794a"));
+    for (let i = 0; i < 6; i++) b.add(boxGeo(V(X - 40 + i * 9, 0.6, 12), V(X - 33 + i * 9, 6 + hh(i, 2) * 6, 22), 0), col("whouse" + (i % 2), i % 2 ? "#6a4a3a" : "#5a4a4a"));
+    b.build(g);
+    this.ship.add(this.makeShip(1)); at(this.ship, X + 4, -0.5, -6); g.add(this.ship);
+    this.shipSea.add(this.makeShip(1)); at(this.shipSea, X + 40, -0.5, -14, 0.35); g.add(this.shipSea);
+    // far coast line (seen from the sea)
+    const fb = new Batch(); for (let i = 0; i < 10; i++) fb.add(G(new THREE.ConeGeometry(10 + hh(i, 3) * 8, 8 + hh(i, 4) * 8, 7), X + 10 + i * 12, 2, -80 - hh(i, 5) * 8), col("coastG", "#3f7a4a")); fb.build(g);
+  }
+
+  // ================= JUNGLE (the "capital") =================
+  private jungle() {
+    const X = JUNG, g = new THREE.Group(), b = new Batch(); this.root.add(g);
+    b.add(boxGeo(V(X - 80, -0.2, -60), V(X + 80, 0, 3), 0), lam("py_mudM", () => ({ map: mud() })));
+    b.add(boxGeo(V(X - 80, -0.2, 3), V(X + 80, 0, 22), 0), lam("py_sandM", () => ({ map: sand() })));
+    b.add(boxGeo(V(X - 200, -0.5, 22), V(X + 200, -0.15, 200), 0), col("seaJ", "#3f8fb8"));
+    b.add(boxGeo(V(X + 2.6, -0.15, -3.5), V(X + 7.5, 0.01, 0.5), 0), col("swamp", "#4a5a2e"));
+    const back = plane(160, 22, pic(jungleBack())); at(back, X, 9, -30); g.add(back);
+    // dense trees, keeping clear lanes for the sign trees and the camera
+    const keep = (x: number, z: number) => Math.hypot(x - (X - 2.3), z + 2.6) < 1.4 || Math.hypot(x - (X + 1.9), z + 3.5) < 1.4 || Math.hypot(x - (X + 0.2), z + 5.0) < 1.6 || (z > -1.0 && Math.abs(x - X) < 7);
+    for (let i = 0; i < 110; i++) { const x = X + (hh(i, 1) - 0.5) * 34, z = -1.2 - hh(i, 2) * 24; if (keep(x, z)) continue; this.jTree(b, x, z, 4 + hh(i, 3) * 4, i); }
+    for (let i = 0; i < 60; i++) { const x = X + (hh(i, 21) - 0.5) * 30, z = 1.5 - hh(i, 22) * 14; if (keep(x, z) || (Math.abs(x - X) < 6 && z > -1.5)) continue; this.fern(b, x, z, 0.8 + hh(i, 23), i); }
+    for (let i = 0; i < 10; i++) { const x = X + (hh(i, 31) - 0.5) * 30; if (Math.abs(x - X) < 5) continue; this.palm(b, x, 4 + hh(i, 32) * 5, 4.5 + hh(i, 33) * 2.5, i + 40); }
+    // the three sign trees
+    this.jTree(b, X - 2.3, -2.6, 6.5, 101); this.jTree(b, X + 1.9, -3.5, 6.8, 102); this.jTree(b, X + 0.2, -5.0, 7.2, 103);
+    // modern desk standing in the jungle (shot 26)
+    const dk = col("deskM", "#e8e4dc");
+    b.add(boxGeo(V(X + 5.5, 0.84, -2.6), V(X + 6.9, 0.9, -1.8), 0), dk);
+    for (const [lx, lz] of [[5.55, -2.55], [6.85, -2.55], [5.55, -1.85], [6.85, -1.85]]) b.add(boxGeo(V(X + lx - 0.03, 0, lz - 0.03), V(X + lx + 0.03, 0.84, lz + 0.03), 0), col("deskL", "#9aa3b0"));
+    b.build(g);
+    const sign = (key: string, lines: string[], x: number, y: number, z: number, rot: number, w = 1.5) => { const s = plane(w, w * 0.36, pic(woodSign(key, lines, lines.length > 1 ? [110, 80] : undefined))); s.position.set(x, y, z); s.rotation.set(0, 0, rot); g.add(s); };
+    sign("capital", ["CAPITAL", "CITY"], X - 2.3, 1.95, -2.24, 0.05);
+    sign("opera", ["OPERA HOUSE"], X + 1.9, 2.1, -3.14, -0.06);
+    sign("bankJ", ["BANK"], X + 0.2, 2.0, -4.64, 0.04, 1.2);
+    // the abandoned trunk + fallen sign on the beach (shot 20)
+    g.add(at(box(1.0, 0.45, 0.6, col("trunk", "#7a4a2a")), X - 1.2, 0.22, 5.2, 0.3));
+    const fallen = plane(1.6, 0.58, pic(woodSign("poyaisB", ["POYAIS"]))); fallen.rotation.set(-Math.PI / 2 + 0.25, 0, 0.4); at(fallen, X - 0.2, 0.1, 6.0); fallen.rotation.set(-Math.PI / 2 + 0.25, 0, 0.4); g.add(fallen);
+    // phone on the jungle desk
+    const ph = new THREE.Group(); ph.add(at(box(0.16, 0.012, 0.32, col("phone", "#14101a")), 0, 0, 0));
+    const scr = plane(0.145, 0.295, pic(this.appTex.tex)); scr.rotation.x = -Math.PI / 2; at(scr, 0, 0.0065, 0); ph.add(scr);
+    at(ph, ...PHONE_JUNG); ph.rotation.y = 0.18; g.add(ph);
+  }
+
+  // ================= PARIS SALON + COURTROOM =================
+  private court() {
+    const X = COURT, g = this.room(X, 14, 6, 9, lam("py_courtF", () => ({ map: woodFloor("py_courtFW", "#8a5a3c") })), lam("py_woodPanel", () => ({ map: woodPanel() })), "#2b2433");
+    const b = new Batch(), mm = lam("py_marble", () => ({ map: marble() })), wd = col("bench", "#6a3f26");
+    b.add(boxGeo(V(X - 2.4, 0, -7.6), V(X + 2.4, 1.6, -6.4), 0), wd);
+    b.add(boxGeo(V(X - 2.5, 1.6, -7.7), V(X + 2.5, 1.7, -6.3), 0), col("benchTop", "#4a2c1a"));
+    b.add(boxGeo(V(X - 1.2, 0, -8.9), V(X + 1.2, 4.2, -8.7), 0), mm);
+    // salon corner (left): small table with a map, a French window
+    b.add(boxGeo(V(X - 5.6, 0.85, -2.9), V(X - 3.0, 0.92, -1.8), 0), col("salonT", "#7a4a2a"));
+    for (const [lx, lz] of [[-5.5, -2.8], [-3.1, -2.8], [-5.5, -1.9], [-3.1, -1.9]]) b.add(boxGeo(V(X + lx - 0.05, 0, lz - 0.05), V(X + lx + 0.05, 0.85, lz + 0.05), 0), col("salonL", "#4a2c1a"));
+    b.build(g);
+    const map = plane(1.4, 0.8, lam("py_mapM", () => ({ map: mapTex() }))); map.rotation.x = -Math.PI / 2; at(map, X - 4.3, 0.925, -2.35); g.add(map);
+    const fs = plane(3.2, 0.7, pic(signTex("py_paris", ["PARIS"], { bg: "#1d3f8a", fg: "#ffffff", w: 1000, h: 220, sizes: [130], shadow: false, font: SERIF }))); at(fs, X - 4.3, 3.6, -8.95); g.add(fs);
+    const seal = plane(1.5, 1.5, pic(ctex("py_seal", 256, 256, (gg) => { gg.fillStyle = "#e8c45a"; gg.beginPath(); gg.arc(128, 128, 120, 0, 7); gg.fill(); gg.strokeStyle = "#241726"; gg.lineWidth = 10; gg.stroke(); gg.fillStyle = "#241726"; gg.font = "900 60px Arial"; gg.textAlign = "center"; gg.textBaseline = "middle"; gg.fillText("⚖", 128, 132); })));
+    at(seal, X, 3.4, -8.65); g.add(seal);
+  }
+
+  // ================= VENEZUELA (Caracas plaza) =================
+  private venezuela() {
+    const X = VEN, g = new THREE.Group(), b = new Batch(); this.root.add(g);
+    b.add(boxGeo(V(X - 60, -0.2, -40), V(X + 60, 0, 30), 0), col("plaza", "#d9c4a0"));
+    b.add(boxGeo(V(X - 12, 0, -14), V(X + 12, 7, -6), 0), col("colonial", "#f2c94c"));
+    for (let k = 0; k < 7; k++) { b.add(boxGeo(V(X - 10 + k * 3.2, 1.0, -5.99), V(X - 9 + k * 3.2, 3.2, -5.95), 0), col("vDoor", "#3f7a8a")); b.add(boxGeo(V(X - 10 + k * 3.2, 4.2, -5.99), V(X - 9 + k * 3.2, 5.8, -5.95), 0), col("vDoor", "#3f7a8a")); }
+    b.add(boxGeo(V(X - 12.3, 7, -14.3), V(X + 12.3, 7.4, -5.7), 0), col("vRoof", "#b8553a"));
+    for (let i = 0; i < 6; i++) this.palm(b, X + (i % 2 ? 1 : -1) * (5 + i * 1.6), -3 + (i % 3) * 2.2, 5 + hh(i, 4) * 2, i + 70);
+    b.add(G(new THREE.CylinderGeometry(1.4, 1.6, 0.8, 20), X - 3.2, 0.4, -2.5), col("fountain", "#e8e0d0"));
+    b.build(g);
+  }
+}
