@@ -106,7 +106,9 @@ export const Captions: React.FC<{ t: number; mode?: CapMode }> = ({ t, mode = "a
   const c = CHUNKS.find((k) => t >= k.s - 0.06 && t < k.e);
   if (!c) return null;
   const out = Math.min(1, Math.max(0, (t - (c.e - 0.12)) / 0.12));
-  const lines: Word[][] = c.words.length <= 2 ? [c.words] : [c.words.slice(0, 2), c.words.slice(2)];
+  const len = (ws: Word[]) => ws.reduce((a, w) => a + clean(w.w).length, 0) + ws.length - 1;
+  let lines: Word[][] = c.words.length <= 2 ? [c.words] : [c.words.slice(0, 2), c.words.slice(2)];
+  if (lines.some((l) => l.length > 1 && len(l) > 15)) lines = c.words.length === 2 ? [[c.words[0]], [c.words[1]]] : [c.words.slice(0, 1), c.words.slice(1)];
   let idx = 0;
   return (
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", top }}>

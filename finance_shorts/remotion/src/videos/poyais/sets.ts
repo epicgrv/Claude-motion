@@ -270,7 +270,7 @@ export class Sets {
     const X = PARA, g = new THREE.Group(), b = new Batch(); this.root.add(g);
     const eL = (z: number) => edgeL(z), eR = (z: number) => edgeR(z), CITY0 = -190, CITY1 = 70;
     const grass = lam("py_grassM2", () => { const t = grassT().clone(); t.repeat.set(30, 1); t.needsUpdate = true; return { map: t }; });
-    g.add(mesh(strip(R_Z0, R_Z1, 2, () => X - 260, eL, 0, 8), grass)); g.add(mesh(strip(R_Z0, R_Z1, 2, eR, () => X + 260, 0, 8), grass));
+    g.add(mesh(strip(R_Z0, R_Z1, 2, () => X - 150, eL, 0, 8), grass)); g.add(mesh(strip(R_Z0, R_Z1, 2, eR, () => X + 150, 0, 8), grass));
     const pave = lam("py_pave", () => ({ map: ctex("py_paveT", 256, 256, (gg, r) => { gg.fillStyle = "#d9cdb4"; gg.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) for (let x = (y / 32) % 2 ? -32 : 0; x < 256; x += 64) { gg.fillStyle = r() < 0.5 ? "#e2d7c0" : "#cfc2a6"; gg.fillRect(x + 2, y + 2, 60, 28); } }) }));
     g.add(mesh(strip(CITY0, CITY1, 2, (z) => eL(z) - 7, eL, 0.03, 4), pave)); g.add(mesh(strip(CITY0, CITY1, 2, eR, (z) => eR(z) + 7, 0.03, 4), pave));
     const quay = lam("py_quay", () => ({ map: ctex("py_quayT", 256, 128, (gg, r) => { gg.fillStyle = "#b8aa90"; gg.fillRect(0, 0, 256, 128); for (let y = 0; y < 128; y += 32) for (let x = (y / 32) % 2 ? -32 : 0; x < 256; x += 64) { gg.fillStyle = r() < 0.5 ? "#c4b69c" : "#a99a80"; gg.fillRect(x + 2, y + 2, 60, 28); } }) }));
