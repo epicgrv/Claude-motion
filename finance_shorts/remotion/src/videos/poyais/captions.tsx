@@ -146,8 +146,10 @@ type Banner = { s: number; e: number; text: string; bg: string; fg?: string; sub
 export const BANNERS: Banner[] = [
   { s: 5.0, e: 6.5, text: "LONDON • 1822", bg: "#14213f" },
   { s: 11.0, e: 14.0, text: "\"PRINCE OF POYAIS\"", bg: "#b3242f" },
+  { s: 14.05, e: 16.2, text: "WHAT HE PROMISED", bg: "#1f8f4e" },
   { s: 28.0, e: 31.4, text: "£200,000 IN BONDS", bg: "#1f8f4e" },
   { s: 47.5, e: 49.6, text: "2 MONTHS AT SEA", bg: "#1d3f8a" },
+  { s: 49.65, e: 51.25, text: "WHAT THEY FOUND", bg: "#d62f3a" },
   { s: 60.4, e: 63.4, text: "FRANCE • 1825", bg: "#1d3f8a" },
   { s: 65.5, e: 66.3, text: "NOT GUILTY", bg: "#1f8f4e" },
   { s: 66.4, e: 68.8, text: "A HERO'S PENSION", bg: "#b3242f" },

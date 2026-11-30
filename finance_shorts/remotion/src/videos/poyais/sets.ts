@@ -12,6 +12,7 @@ import { lam, boxGeo, Batch, V } from "../bridge/build";
 import { ctex } from "../bridge/paint";
 import { woodFloor, signTex, wallPaint, woodPanel, marble, carpet } from "../pepsi/tex";
 import { DynTex } from "../silver/places";
+import { riverX, riverW, strip, waterTex, WATER_Y, BED_Y, R_Z0, R_Z1, GOLD_N, bankHD, operaHD, cathedralHD, palaceHD, house, bridge, statue, fountain, roundTree } from "./city";
 
 export type V3 = [number, number, number];
 export const MAP = 0, BALL = 200, PARA = 400, BOND = 600, HARB = 800, JUNG = 1000, COURT = 1200, VEN = 1400;
@@ -21,6 +22,11 @@ export const CITY_ON_MAP: V3 = [MAP + 0.28, TABLE_Y + 0.006, -2.23];
 /** the modern phone lying on the map (shots 24-25) and on the jungle desk (shot 26) */
 export const PHONE_MAP: V3 = [MAP + 0.25, TABLE_Y + 0.012, -2.1];
 export const PHONE_JUNG: V3 = [JUNG + 6.2, 0.92, -2.2];
+/** the dream city: river edges and the hero buildings (world coordinates) */
+export const edgeL = (z: number) => PARA + riverX(z) - riverW(z) / 2, edgeR = (z: number) => PARA + riverX(z) + riverW(z) / 2;
+export const CATH_Z = -100, OPERA_Z = -62, BANK_Z = -28;
+/** front-centre (ground) of each hero building, and the side it faces */
+export const CATH_F: V3 = [edgeR(CATH_Z) + 10, 0, CATH_Z], OPERA_F: V3 = [edgeL(OPERA_Z) - 8.5, 0, OPERA_Z], BANK_F: V3 = [edgeR(BANK_Z) + 14.5, 0, BANK_Z];
 
 const mesh = (g: THREE.BufferGeometry, m: THREE.Material, cast = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; return o; };
 const col = (key: string, c: string) => lam("py_" + key, () => ({ color: c }));
@@ -230,9 +236,11 @@ export class Sets {
     const globe = mesh(new THREE.SphereGeometry(0.32, 24, 16), lam("py_globe", () => ({ map: ctex("py_globeT", 512, 256, (gg, r) => { gg.fillStyle = "#6fa3b8"; gg.fillRect(0, 0, 512, 256); gg.fillStyle = "#d8c08a"; for (let i = 0; i < 9; i++) { gg.beginPath(); gg.ellipse(r() * 512, 40 + r() * 180, 30 + r() * 50, 20 + r() * 40, r(), 0, 7); gg.fill(); } }) })));
     at(globe, X + 2.6, 1.35, -4.6); g.add(globe); g.add(at(cyl(0.04, 0.12, 1.0, dk, 8), X + 2.6, 0.5, -4.6));
     // the miniature dream city on the map (rises out of it in the hook)
-    const s = 0.035, m = this.mini;
-    m.add(at(this.cathedral(s), -0.2, 0, -0.08)); m.add(at(this.opera(s), 0.12, 0, 0.02)); m.add(at(this.bankB(s * 0.9, false), 0.36, 0, -0.12));
-    const pb = new Batch(); [[-0.42, 0.12], [-0.05, 0.2], [0.26, 0.2], [0.55, 0.05], [-0.35, -0.25]].forEach(([px, pz], i) => this.palm(pb, px / s, pz / s, 6, i)); const pg = new THREE.Group(); pb.build(pg); pg.scale.setScalar(s); m.add(pg);
+    const s = 0.016, m = this.mini;
+    const mc = cathedralHD(); mc.scale.setScalar(s); m.add(at(mc, -0.3, 0, 0.02));
+    const mo = operaHD(); mo.scale.setScalar(s); m.add(at(mo, 0.06, 0, -0.08));
+    const mb = bankHD(); mb.scale.setScalar(s); m.add(at(mb, 0.42, 0, 0.06));
+    const pb = new Batch(); [[-0.55, 0.16], [-0.12, 0.2], [0.24, 0.22], [0.66, 0.12], [-0.5, -0.2], [0.25, -0.25]].forEach(([px, pz], i) => this.palm(pb, px / s, pz / s, 9, i)); const pg = new THREE.Group(); pb.build(pg); pg.scale.setScalar(s); m.add(pg);
     at(m, ...CITY_ON_MAP); m.scale.set(1, 0.001, 1); g.add(m);
     // modern phone lying on the map (shots 24-25)
     const ph = this.phoneMap; ph.add(at(box(0.16, 0.012, 0.32, col("phone", "#14101a")), 0, 0, 0));
@@ -255,19 +263,61 @@ export class Sets {
     }
   }
 
-  // ================= PARADISE (the dream) =================
+  // ================= PARADISE (the dream): river city =================
+  waterMat!: THREE.MeshBasicMaterial;
+  gold: THREE.Mesh[] = [];
   private paradise() {
     const X = PARA, g = new THREE.Group(), b = new Batch(); this.root.add(g);
-    b.add(boxGeo(V(X - 120, -0.2, -120), V(X + 120, 0, 60), 0), lam("py_grassM", () => ({ map: grassT() })));
-    // river running toward the camera with gold nuggets, sea far back
-    b.add(boxGeo(V(X - 1.6, -0.18, -60), V(X + 1.6, 0.02, 30), 0), col("river", "#4fa8d8"));
-    b.add(boxGeo(V(X - 1.8, 0, -60), V(X - 1.6, 0.08, 30), 0), col("bankE", "#d8c08a")); b.add(boxGeo(V(X + 1.6, 0, -60), V(X + 1.8, 0.08, 30), 0), col("bankE", "#d8c08a"));
-    b.add(boxGeo(V(X - 200, -0.3, -160), V(X + 200, 0.01, -110), 0), col("sea", "#3f9ad0"));
-    for (let i = 0; i < 70; i++) { const z = 10 - i * 0.9 + hh(i, 2) * 0.5, x = X + (hh(i, 1) - 0.5) * 2.6; const n = mesh(new THREE.IcosahedronGeometry(0.09 + hh(i, 3) * 0.1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(i % 3 ? "#ffc21a" : "#ffe46a").multiplyScalar(1.25) }), false); n.position.set(x, 0.04, z); n.rotation.set(hh(i, 4) * 3, hh(i, 5) * 3, 0); g.add(n); if (i < 40) this.goldGlints.push(n); }
-    for (let i = 0; i < 24; i++) { const side = i % 2 ? 1 : -1; this.palm(b, X + side * (2.6 + hh(i, 7) * 10), 14 - i * 3.2, 5 + hh(i, 8) * 3, i); }
-    for (let i = 0; i < 9; i++) { const x = X + (hh(i, 11) - 0.5) * 120; b.add(G(new THREE.ConeGeometry(14 + hh(i, 12) * 10, 18 + hh(i, 13) * 14, 7), x, 8, -95 - hh(i, 14) * 10), col("hill", "#6fae6a")); }
+    const eL = (z: number) => edgeL(z), eR = (z: number) => edgeR(z), CITY0 = -190, CITY1 = 70;
+    const grass = lam("py_grassM2", () => { const t = grassT().clone(); t.repeat.set(30, 1); t.needsUpdate = true; return { map: t }; });
+    g.add(mesh(strip(R_Z0, R_Z1, 2, () => X - 260, eL, 0, 8), grass)); g.add(mesh(strip(R_Z0, R_Z1, 2, eR, () => X + 260, 0, 8), grass));
+    const pave = lam("py_pave", () => ({ map: ctex("py_paveT", 256, 256, (gg, r) => { gg.fillStyle = "#d9cdb4"; gg.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) for (let x = (y / 32) % 2 ? -32 : 0; x < 256; x += 64) { gg.fillStyle = r() < 0.5 ? "#e2d7c0" : "#cfc2a6"; gg.fillRect(x + 2, y + 2, 60, 28); } }) }));
+    g.add(mesh(strip(CITY0, CITY1, 2, (z) => eL(z) - 7, eL, 0.03, 4), pave)); g.add(mesh(strip(CITY0, CITY1, 2, eR, (z) => eR(z) + 7, 0.03, 4), pave));
+    const quay = lam("py_quay", () => ({ map: ctex("py_quayT", 256, 128, (gg, r) => { gg.fillStyle = "#b8aa90"; gg.fillRect(0, 0, 256, 128); for (let y = 0; y < 128; y += 32) for (let x = (y / 32) % 2 ? -32 : 0; x < 256; x += 64) { gg.fillStyle = r() < 0.5 ? "#c4b69c" : "#a99a80"; gg.fillRect(x + 2, y + 2, 60, 28); } }) }));
+    for (const e of [eL, eR]) g.add(mesh(strip(R_Z0, R_Z1, 2, e, e, (_z, side) => (side ? BED_Y : 0.04), 3), quay));
+    // parapets along the city quays
+    for (const [e, o] of [[eL, -0.45], [eR, 0.45]] as [(z: number) => number, number][]) {
+      g.add(mesh(strip(CITY0, CITY1, 2, (z) => e(z) + o, (z) => e(z) + o, (_z, side) => (side ? 0.03 : 0.75), 3), quay));
+      g.add(mesh(strip(CITY0, CITY1, 2, (z) => e(z), (z) => e(z) + o, 0.75, 3), col("parTop", "#e6dcc6")));
+    }
+    const bed = lam("py_bed", () => ({ map: ctex("py_bedT", 256, 256, (gg, r) => { gg.fillStyle = "#c9a96a"; gg.fillRect(0, 0, 256, 256); for (let k = 0; k < 500; k++) { gg.fillStyle = r() < 0.15 ? "rgba(255,210,60,.8)" : "rgba(110,90,50,.25)"; gg.beginPath(); gg.arc(r() * 256, r() * 256, 1 + r() * 4, 0, 7); gg.fill(); } }) }));
+    g.add(mesh(strip(R_Z0, R_Z1, 2, eL, eR, BED_Y, 6), bed));
+    this.waterMat = new THREE.MeshBasicMaterial({ map: waterTex(), transparent: true, opacity: 0.84, depthWrite: false });
+    const water = new THREE.Mesh(strip(R_Z0, R_Z1, 1.5, eL, eR, WATER_Y, 10), this.waterMat); water.renderOrder = 1; g.add(water);
+    // drifting gold (positions set per frame)
+    for (let i = 0; i < GOLD_N; i++) { const n = mesh(new THREE.IcosahedronGeometry(0.09 + hh(i, 3) * 0.13, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(i % 3 ? "#ffb400" : "#ffd84a").multiplyScalar(1.2) }), false); n.scale.y = 0.55; n.renderOrder = 2; g.add(n); this.gold.push(n); this.goldGlints.push(n); }
+    // hero buildings facing the river
+    const cath = cathedralHD(); cath.position.set(...CATH_F); cath.rotation.y = -Math.PI / 2; g.add(cath);
+    const op = operaHD(); op.position.set(OPERA_F[0] - 10.6, 0, OPERA_Z); op.rotation.y = Math.PI / 2; g.add(op);
+    const bk = bankHD(); bk.position.set(BANK_F[0] + 9.2, 0, BANK_Z); bk.rotation.y = -Math.PI / 2; g.add(bk);
+    const st = statue(); st.position.set(edgeR(BANK_Z + 14) + 9, 0, BANK_Z + 14); g.add(st);
+    const fo = fountain(); fo.position.set(edgeL(OPERA_Z + 16) - 11, 0, OPERA_Z + 16); g.add(fo);
+    // bridges
+    for (const z of [-82, -45, -150]) g.add(bridge(z).translateX(X));
+    // town houses on both quays (two rows), skipping the hero plots
+    const busy = (z: number, side: number) => (side > 0 ? Math.abs(z - CATH_Z) < 15 || Math.abs(z - BANK_Z) < 12 || Math.abs(z - BANK_Z - 14) < 4 : Math.abs(z - OPERA_Z) < 15 || Math.abs(z - OPERA_Z - 16) < 6);
+    let hi = 0;
+    for (const side of [-1, 1]) for (let row = 0; row < 2; row++) for (let z = CITY0; z < CITY1; ) {
+      const w = 7 + hh(hi, 1) * 3, hgt = 11 + hh(hi, 2) * 6 + row * 4, d = 9;
+      if (!busy(z + w / 2, side) || row === 1) {
+        const hs = house(hi, w, hgt, d), e = side < 0 ? eL(z + w / 2) - 7.4 - row * 22 : eR(z + w / 2) + 7.4 + row * 22;
+        if (!(row === 1 && busy(z + w / 2, side) && false)) { hs.position.set(e + side * d / 2, 0, z + w / 2); hs.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(hs); }
+      }
+      z += w + 0.4; hi++;
+    }
+    // promenade palms + round trees
+    for (let k = 0; k < 26; k++) { const z = CITY0 + 6 + k * 9.7, side = k % 2 ? 1 : -1; if (busy(z, side)) continue; this.palm(b, side < 0 ? eL(z) - 5.5 : eR(z) + 5.5, z, 6 + hh(k, 3) * 2, k + 200); }
+    for (let k = 0; k < 40; k++) { const z = CITY1 + 4 + hh(k, 5) * 60, side = k % 2 ? 1 : -1; roundTree(b, side < 0 ? eL(z) - 4 - hh(k, 6) * 30 : eR(z) + 4 + hh(k, 6) * 30, z, 1 + hh(k, 7) * 0.5, k); }
+    for (let k = 0; k < 50; k++) { const z = CITY0 - 10 - hh(k, 8) * 120, side = k % 2 ? 1 : -1; roundTree(b, side < 0 ? eL(z) - 3 - hh(k, 9) * 50 : eR(z) + 3 + hh(k, 9) * 50, z, 1.2 + hh(k, 10) * 0.6, k + 60); }
+    // the royal palace on a green hill, mountains with a waterfall far upstream
+    const hx = PARA + riverX(-240) + 60, hz = -240;
+    const hill = mesh(new THREE.SphereGeometry(1, 32, 16), col("hill2", "#7fbf5a")); hill.scale.set(70, 22, 50); hill.position.set(hx, -6, hz); g.add(hill);
+    const pal = palaceHD(); pal.position.set(hx, 14.5, hz + 8); pal.rotation.y = -0.35; g.add(pal);
+    for (let i = 0; i < 12; i++) { const x = X + (i - 6) * 45 + hh(i, 12) * 20; b.add(G(new THREE.ConeGeometry(30 + hh(i, 13) * 20, 60 + hh(i, 14) * 40, 7), x, 25, -400 - hh(i, 15) * 40), col("mount", i % 2 ? "#7a9ab0" : "#8aa8bc")); }
+    const fall = plane(10, 60, new THREE.MeshBasicMaterial({ color: "#e8f6ff" })); fall.position.set(X + riverX(-395), 30, -394); g.add(fall);
+    // rowboats moored on the river
+    for (const z of [-12, -70, -120]) { const bx = PARA + riverX(z) + riverW(z) * 0.32; const bo = box(1.4, 0.5, 3.6, col("boat", "#8a4a2a")); bo.position.set(bx, WATER_Y + 0.1, z); bo.rotation.y = 0.1; g.add(bo); }
     b.build(g);
-    g.add(at(this.cathedral(1), X - 8.5, 0, -14)); g.add(at(this.opera(1), X + 0.5, 0, -20)); g.add(at(this.bankB(1, true), X + 9.5, 0, -14));
   }
 
   // ================= LOAN OFFICE (bonds, printing press, shoemaker) =================
@@ -302,15 +352,24 @@ export class Sets {
 
   // ================= HARBOUR + SHIP =================
   private makeShip(s: number) {
-    const g = new THREE.Group(), hull = col("hull", "#4a2c1a"), trim = col("hullT", "#e8c45a"), sail = col("sail", "#f4ecd8"), mast = col("mast", "#6a4a2a");
-    const hs = new THREE.Shape([new THREE.Vector2(-7, 2), new THREE.Vector2(7.5, 2), new THREE.Vector2(6, 0), new THREE.Vector2(-5.5, 0)]);
-    const hm = mesh(new THREE.ExtrudeGeometry(hs, { depth: 3.2, bevelEnabled: false }), hull); hm.position.set(0, 0, -1.6); g.add(hm);
-    g.add(at(box(14.6, 0.18, 3.3, trim), 0.2, 1.9, 0));
-    for (const [mx, mh] of [[-3.5, 11], [1.5, 13], [5.5, 9]] as [number, number][]) {
-      g.add(at(cyl(0.16, 0.2, mh, mast, 8), mx, 2 + mh / 2, 0));
-      for (let k = 0; k < 3; k++) { const w = 4.4 - k * 0.9, h = mh * 0.24; const sl = box(0.06, h, w, sail); sl.position.set(mx + 0.25, 3 + k * mh * 0.28 + h / 2, 0); g.add(sl); }
+    const g = new THREE.Group(), hull = col("hull", "#4a2c1a"), trim = col("hullT", "#e8c45a"), mast = col("mast", "#6a4a2a");
+    const sail = new THREE.MeshLambertMaterial({ color: "#fff3dc", emissive: "#5a4a30", side: THREE.DoubleSide });
+    const hs = new THREE.Shape([new THREE.Vector2(-7, 2.4), new THREE.Vector2(8.6, 2.4), new THREE.Vector2(6.2, 0), new THREE.Vector2(-5.6, 0), new THREE.Vector2(-7.3, 1.2)]);
+    const hm = mesh(new THREE.ExtrudeGeometry(hs, { depth: 3.4, bevelEnabled: false }), hull); hm.position.set(0, 0, -1.7); g.add(hm);
+    g.add(at(box(15.4, 0.22, 3.5, trim), 0.4, 2.35, 0)); g.add(at(box(14, 0.18, 3.46, col("hullB", "#e8dcc0")), 0.2, 1.25, 0));
+    for (let k = 0; k < 8; k++) for (const sz of [1.72, -1.72]) g.add(at(box(0.45, 0.4, 0.05, col("port", "#1a1410")), -4.6 + k * 1.4, 1.75, sz));
+    g.add(at(box(2.4, 1.2, 3.2, hull), -6.0, 3.0, 0)); g.add(at(cyl(0.08, 0.1, 6, mast, 6), 10.4, 3.6, 0).rotateZ(-1.15) as THREE.Object3D);
+    for (const [mx, mh] of [[-3.4, 12], [1.6, 14], [5.6, 10]] as [number, number][]) {
+      g.add(at(cyl(0.16, 0.22, mh, mast, 8), mx, 2.4 + mh / 2, 0));
+      for (let k = 0; k < 3; k++) {
+        const w = 5.2 - k * 1.1, h = mh * 0.25, y = 3.4 + k * mh * 0.28 + h / 2;
+        const sl = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, h, 10, 1, true, -w / 8.4, w / 4.2), sail); sl.castShadow = true;
+        sl.position.set(mx - 3.75, y, 0); sl.rotation.y = Math.PI / 2; g.add(sl);
+        g.add(at(cyl(0.06, 0.06, w + 0.4, mast, 6), mx + 0.35, y + h / 2, 0).rotateX(Math.PI / 2) as THREE.Object3D);
+      }
     }
-    g.add(at(box(0.05, 0.6, 1.0, col("flagR", "#c0262f")), 1.5, 15.3, 0));
+    for (const [ax, bx] of [[-3.4, -7], [1.6, -3.4], [5.6, 1.6], [5.6, 10.4]] as [number, number][]) { const a = new THREE.Vector3(ax, ax === 5.6 && bx === 10.4 ? 14 : 13, 0), b = new THREE.Vector3(bx, 2.6, 0); const r = cyl(0.025, 0.025, a.distanceTo(b), col("rope", "#3a2a20"), 4); r.position.copy(a).add(b).multiplyScalar(0.5); r.lookAt(b); r.rotateX(Math.PI / 2); g.add(r); }
+    g.add(at(box(0.05, 0.9, 1.6, col("flagR", "#1f6a4a")), 1.6, 16.9, 0.8));
     g.scale.setScalar(s); return g;
   }
   private harbour() {
@@ -380,12 +439,25 @@ export class Sets {
   // ================= VENEZUELA (Caracas plaza) =================
   private venezuela() {
     const X = VEN, g = new THREE.Group(), b = new Batch(); this.root.add(g);
-    b.add(boxGeo(V(X - 60, -0.2, -40), V(X + 60, 0, 30), 0), col("plaza", "#d9c4a0"));
-    b.add(boxGeo(V(X - 12, 0, -14), V(X + 12, 7, -6), 0), col("colonial", "#f2c94c"));
-    for (let k = 0; k < 7; k++) { b.add(boxGeo(V(X - 10 + k * 3.2, 1.0, -5.99), V(X - 9 + k * 3.2, 3.2, -5.95), 0), col("vDoor", "#3f7a8a")); b.add(boxGeo(V(X - 10 + k * 3.2, 4.2, -5.99), V(X - 9 + k * 3.2, 5.8, -5.95), 0), col("vDoor", "#3f7a8a")); }
-    b.add(boxGeo(V(X - 12.3, 7, -14.3), V(X + 12.3, 7.4, -5.7), 0), col("vRoof", "#b8553a"));
-    for (let i = 0; i < 6; i++) this.palm(b, X + (i % 2 ? 1 : -1) * (5 + i * 1.6), -3 + (i % 3) * 2.2, 5 + hh(i, 4) * 2, i + 70);
-    b.add(G(new THREE.CylinderGeometry(1.4, 1.6, 0.8, 20), X - 3.2, 0.4, -2.5), col("fountain", "#e8e0d0"));
+    b.add(boxGeo(V(X - 60, -0.2, -40), V(X + 60, 0, 30), 0), lam("py_plazaT", () => ({ map: ctex("py_plazaTT", 256, 256, (gg, r) => { gg.fillStyle = "#d9c4a0"; gg.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) for (let x = 0; x < 256; x += 32) { gg.fillStyle = (x + y) % 64 ? "#cdb48a" : "#e2d0ae"; gg.fillRect(x + 1, y + 1, 30, 30); } }) })));
+    // colonial government house: yellow, arcaded ground floor, balconies, red tile roof, a bell tower
+    const fac = ctex("py_colonial", 2048, 640, (gg, r) => {
+      gg.fillStyle = "#f2c94c"; gg.fillRect(0, 0, 2048, 640); for (let k = 0; k < 600; k++) { gg.fillStyle = `rgba(150,100,20,${r() * 0.06})`; gg.fillRect(r() * 2048, r() * 640, 8, 8); }
+      gg.fillStyle = "#f7f0e0"; gg.fillRect(0, 300, 2048, 24); gg.fillRect(0, 0, 2048, 30);
+      for (let k = 0; k < 11; k++) { const cx = 93 + k * 186; gg.fillStyle = "#f7f0e0"; gg.beginPath(); gg.moveTo(cx - 74, 640); gg.lineTo(cx - 74, 440); gg.arc(cx, 440, 74, Math.PI, 0); gg.lineTo(cx + 74, 640); gg.fill(); gg.fillStyle = "#6a4a3a"; gg.beginPath(); gg.moveTo(cx - 60, 640); gg.lineTo(cx - 60, 445); gg.arc(cx, 445, 60, Math.PI, 0); gg.lineTo(cx + 60, 640); gg.fill();
+        gg.fillStyle = "#f7f0e0"; gg.fillRect(cx - 52, 80, 104, 190); gg.fillStyle = "#3f7a8a"; gg.fillRect(cx - 42, 90, 84, 180); gg.fillStyle = "#2a2430"; gg.fillRect(cx - 62, 262, 124, 10); for (let q = 0; q < 8; q++) gg.fillRect(cx - 58 + q * 16, 224, 4, 40); }
+    });
+    const front = plane(44, 13.75, lam("py_colonialM", () => ({ map: fac }))); at(front, X, 6.875, -6.0); g.add(front);
+    b.add(boxGeo(V(X - 22, 0, -16), V(X + 22, 13.7, -6.05), 0), col("colonial", "#e8bd44"));
+    b.add(boxGeo(V(X - 22.6, 13.7, -16.4), V(X + 22.6, 14.3, -5.4), 0), col("vRoof", "#b8553a"));
+    b.add(boxGeo(V(X + 12, 0, -14), V(X + 17, 22, -9), 0), col("colonial", "#e8bd44"));
+    b.add(G(new THREE.ConeGeometry(3.8, 5, 4), X + 14.5, 24.5, -11.5, 0, Math.PI / 4, 0), col("vRoof", "#b8553a"));
+    b.add(boxGeo(V(X + 13.5, 16, -8.98), V(X + 15.5, 19, -8.9), 0), col("bell", "#3a2a24"));
+    for (let i = 0; i < 8; i++) this.palm(b, X + (i % 2 ? 1 : -1) * (4.5 + i * 1.8), -2.5 + (i % 3) * 2.4, 6 + hh(i, 4) * 2, i + 70);
+    b.add(G(new THREE.CylinderGeometry(1.6, 1.8, 0.9, 24), X - 5, 0.45, -1.5), col("fountain", "#e8e0d0"));
+    b.add(G(new THREE.CylinderGeometry(0.4, 0.55, 2.4, 12), X - 5, 1.6, -1.5), col("fountain", "#e8e0d0"));
     b.build(g);
+    const fl = plane(2.6, 1.6, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: ctex("py_venFlag", 240, 150, (gg) => { gg.fillStyle = "#f2c94c"; gg.fillRect(0, 0, 240, 50); gg.fillStyle = "#1d3f8a"; gg.fillRect(0, 50, 240, 50); gg.fillStyle = "#c0262f"; gg.fillRect(0, 100, 240, 50); }) }));
+    at(fl, X - 1.6, 15.6, -6.2); g.add(fl); g.add(at(cyl(0.06, 0.06, 4, col("pole", "#d9d2c2"), 6), X - 3.0, 15.3, -6.2));
   }
 }

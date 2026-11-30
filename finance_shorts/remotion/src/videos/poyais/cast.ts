@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { Pen, bodyFront, Outfit, Expr, FrontOpts, INK, ArmPose, Hold, Prop } from "../pepsi/toon";
 import { Place, FxPlace } from "../bridge/cast";
 import { FPS, Light, MAC_TABLE, STAMP_T, CROWN_T, PRINT_T, CERT_T, POP_T, GAVEL_T } from "./story";
-import { V3, MAP, BALL, PARA, BOND, HARB, JUNG, COURT, VEN, TABLE_Y, CITY_ON_MAP, noteDraw } from "./sets";
+import { V3, MAP, BALL, PARA, BOND, HARB, JUNG, COURT, VEN, TABLE_Y, CITY_ON_MAP, noteDraw, BANK_F } from "./sets";
+import { goldPos, WATER_Y } from "./city";
 
 export type Stage = { places: Place[]; fx: FxPlace[] };
 const SERIF = 'Georgia, "DejaVu Serif", "Liberation Serif", serif';
@@ -176,7 +177,8 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       break;
     }
     case 6: P("MAC", MAC, 3, [MAP - 1.55, 0, -3.3], { expr: "grin", look: 0.4, armL: HIP, armR: HIP }); break;
-    case 8: glints(out, t, 18, [PARA + 0.2, 0, 7.5], 2.4, 6); break;
+    case 8: for (let i = 0; i < 70; i++) { const [x, , z] = goldPos(i, t), ph = (t * 1.7 + i * 0.37) % 1, k = Math.sin(ph * Math.PI); if (i % 2 || k < 0.2 || z > 27 || z < -5) continue; sparkle(out, [PARA + x, WATER_Y + 0.04, z], 0.22 * k, i); } break;
+    case 31: [[-5, 2.5], [-3.4, -1.8], [-6.5, -3.5]].forEach(([dx, dz], i) => { const p = walk(t, 20.85, 21.9, [BANK_F[0] - 1.5 + dx, 0, BANK_F[2] + dz + 1.0], [BANK_F[0] + dx + 1.2, 0, BANK_F[2] + dz]); P("C" + i, i === 1 ? LADY[0] : GENT[i], 40 + i, p, { expr: "grin", mode: "stroll", phase: t * 1.8 + i, look: 0.4, armR: SIDE, hold: HOLDS.coins(), armL: REST }); }); break;
     case 9: case 10: {
       if (id === 9) {
         [[-2.6, -1.6], [-1.3, -1.0], [0.1, -1.4], [1.3, -0.9], [2.5, -1.5], [-0.6, -2.4], [0.9, -2.3]].forEach(([x, z], i) =>
@@ -204,7 +206,7 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       bubble(out, t, 40.7, POP_T, [p[0] - 0.55, HEAD_Y + 0.45, p[2] + 0.1]);
       break;
     }
-    case 14: [[-9, 4.6], [-7.6, 5.2], [-6.3, 4.4], [-5.0, 5.0]].forEach(([x, z], i) => P("S" + i, SETTLER[i], 30 + i, [HARB + x, 0.6, z], { expr: "smile", look: 0.5, armL: i % 2 ? HIP : REST, armR: i === 1 ? SIDE : REST, hold: i === 1 ? HOLDS.map() : undefined })); break;
+    case 14: [[-1.6, 4.6], [-0.3, 5.1], [1.0, 4.4], [2.3, 4.9]].forEach(([x, z], i) => P("S" + i, SETTLER[i], 30 + i, [HARB + x, 0.6, z], { expr: "smile", look: 0.5, armL: i % 2 ? HIP : cheer(t, i), armR: i === 1 ? SIDE : REST, hold: i === 1 ? HOLDS.map() : undefined })); break;
     case 16: case 17: case 18: {
       const xs = id === 16 ? [[-1.4, -0.6], [-0.4, -0.2]] : id === 17 ? [[1.0, -0.8], [2.6, -0.9], [0.0, -0.1]] : [[-0.9, -0.6], [0.9, -0.5], [0.0, 0.2]];
       xs.forEach(([x, z], i) => P("S" + i, SETTLER[i], 30 + i, [JUNG + x, 0, z], { expr: id === 18 ? "dazed" : "shock", look: id === 16 ? -0.4 : id === 17 ? 0.4 : 0, armL: i === 0 ? SIDE : HIP, armR: i === 0 ? REST : SHRUG, hold: i === 0 ? HOLDS.map() : undefined }));
@@ -226,12 +228,12 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
     }
     case 22: {
       const k = Math.min(1, Math.max(0, (t - (GAVEL_T - 0.35)) / 0.35));
-      P("JUDGE", JUDGE, 22, [COURT, 0.55, -7.2], { expr: "stern", look: 0, armL: HIP, prop: ["hammer", t < GAVEL_T ? k : 1] });
+      P("JUDGE", JUDGE, 22, [COURT, 0.95, -7.2], { expr: "stern", look: 0, armL: HIP, prop: ["hammer", t < GAVEL_T ? k : 1] });
       const p = walk(t, 65.4, 66.3, [COURT - 0.6, 0, -3.0], [COURT + 1.8, 0, -1.4]);
       P("MAC", MAC, 3, p, { expr: t > GAVEL_T ? "grin" : "nervous", mode: t > 65.4 ? "stroll" : "stand", phase: (t - 65.4) * 1.8, look: 0.4, armL: REST, armR: t > GAVEL_T ? SIDE : REST });
       break;
     }
-    case 23: P("MAC", MAC_OLD, 3, [VEN, 0, -1.2], { expr: "smile", look: 0, armL: HIP, armR: SIDE, hold: HOLDS.pension() }); break;
+    case 23: P("MAC", MAC_OLD, 3, [VEN + 0.3, 0, 5.4], { expr: "smile", look: 0, armL: HIP, armR: SIDE, hold: HOLDS.pension() }); break;
   }
   return out;
 };

@@ -7,6 +7,7 @@ import { NOINK } from "../bridge/ink";
 import { cloudHD } from "../bridge/paint";
 import { Pool, Actor, Fx } from "../bridge/cast";
 import { Sets, PARA, HARB, JUNG, VEN } from "./sets";
+import { goldPos } from "./city";
 import { FPS, Shot, camAt, shotAt, RISE_T, STAMP_T } from "./story";
 import { drawApp } from "./screens";
 import { stage } from "./cast";
@@ -14,7 +15,7 @@ import { stage } from "./cast";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** where each shot happens (for cloud placement) */
-const centre = (id: number): [number, number] => (id >= 5 && id <= 8 ? [PARA, 0] : id === 14 || id === 15 ? [HARB, 0] : (id >= 16 && id <= 20) || id === 26 ? [JUNG, 0] : id === 23 ? [VEN, 0] : [0, 0]);
+const centre = (id: number): [number, number] => ((id >= 5 && id <= 8) || id === 30 || id === 31 ? [PARA, 0] : id === 14 || id === 15 ? [HARB, 0] : (id >= 16 && id <= 20) || id === 26 ? [JUNG, 0] : id === 23 ? [VEN, 0] : [0, 0]);
 
 export class World {
   root = new THREE.Group();
@@ -161,8 +162,11 @@ export class World {
     S.mini.scale.set(1, k, 1); S.mini.visible = k > 0.002;
     S.phoneMap.visible = id === 24 || id === 25;
     if (id === 24 || id === 25 || id === 26) drawApp(S.appTex, t);
+    // the river flows toward +z and carries the gold
+    if (S.waterMat.map) S.waterMat.map.offset.y = -t * 0.18;
+    S.gold.forEach((m, i) => { const [x, y, z] = goldPos(i, t); m.position.set(PARA + x, y, z); m.rotation.set(0.3 * Math.sin(t * 1.3 + i), t * 0.9 + i * 2, 0.3 * Math.cos(t + i)); });
     // gold nuggets twinkle
-    S.goldGlints.forEach((m, i) => (m.material as THREE.MeshBasicMaterial).color.set(Math.sin(t * 6 + i * 1.7) > 0.6 ? "#fffbe0" : i % 3 ? "#ffc21a" : "#ffe46a").multiplyScalar(Math.sin(t * 6 + i * 1.7) > 0.6 ? 1.6 : 1.25));
+    S.goldGlints.forEach((m, i) => (m.material as THREE.MeshBasicMaterial).color.set(Math.sin(t * 6 + i * 1.7) > 0.7 ? "#fff3b0" : i % 3 ? "#ffb400" : "#ffd84a").multiplyScalar(Math.sin(t * 6 + i * 1.7) > 0.7 ? 1.5 : 1.2));
     // the ship sails off (shot 14) / sails on the open sea (shot 15)
     S.ship.position.x = HARB + 4 + (id === 14 ? Math.max(0, t - 44.2) * 2.2 : 0);
     S.shipSea.position.x = HARB + 40 + (id === 15 ? (t - 47.3) * 1.5 : 0); S.shipSea.position.y = -0.5 + 0.12 * Math.sin(t * 1.6); S.shipSea.rotation.z = 0.03 * Math.sin(t * 1.3);
