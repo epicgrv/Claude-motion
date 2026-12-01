@@ -156,7 +156,7 @@ const pediment = (p: THREE.Object3D, w: number, h: number, d: number, y: number,
   put(p, mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), col("ped", "#ece2cc")), 0, y, z - d);
   const roof = (sx: number) => { const L = Math.hypot(w / 2, h) + 0.4; const b = box(L, 0.35, d + 0.5, col("cornice", "#e0d6c0")); b.position.set(sx * w / 4, y + h / 2 + 0.12, z - d / 2); b.rotation.z = -sx * Math.atan2(h, w / 2); p.add(b); };
   roof(-1); roof(1);
-  if (face) { const f = plane(w * 0.92, h * 0.9, face); f.position.set(0, y + h * 0.42, z + 0.02); p.add(f); }
+  if (face) { const f = plane(w * 0.92, h * 0.9, face); f.position.set(0, y + h * 0.42, z + 0.06); p.add(f); }
 };
 const lamp = (p: THREE.Object3D, x: number, z: number, h = 4) => { const iron = col("iron", "#2a2a34"); put(p, cyl(0.08, 0.12, h, iron, 8), x, h / 2, z); put(p, box(0.45, 0.55, 0.45, new THREE.MeshBasicMaterial({ color: "#fff2c4" })), x, h + 0.25, z); put(p, mesh(new THREE.ConeGeometry(0.4, 0.35, 4), iron), x, h + 0.7, z, 0, Math.PI / 4); };
 const flag = (p: THREE.Object3D, x: number, y: number, z: number) => {
@@ -221,15 +221,15 @@ export const cathedralHD = () => {
   const nave = tex("naveSideM", naveSide);
   put(g, box(14, 16, 30, stone), 0, 8, -15);
   for (const s of [-1, 1]) { const w = plane(28, 12, nave); w.position.set(s * 7.02, 7, -15); w.rotation.y = s * Math.PI / 2; g.add(w); for (let k = 0; k < 7; k++) put(g, box(1.2, 12, 1.8, stone), s * 7.7, 6, -3 - k * 4.2); }
-  const rs = new THREE.Shape([new THREE.Vector2(-7.4, 0), new THREE.Vector2(7.4, 0), new THREE.Vector2(0, 8)]); put(g, mesh(new THREE.ExtrudeGeometry(rs, { depth: 30, bevelEnabled: false }), slate), 0, 16, -30);
-  const fr = plane(14, 16, tex("cathFrontM", cathedralFront)); fr.position.set(0, 8, 0.03); g.add(fr);
-  const gab = new THREE.Shape([new THREE.Vector2(-7, 0), new THREE.Vector2(7, 0), new THREE.Vector2(0, 7.5)]); put(g, mesh(new THREE.ExtrudeGeometry(gab, { depth: 0.6, bevelEnabled: false }), stone), 0, 16, -0.6);
+  const rs = new THREE.Shape([new THREE.Vector2(-7.4, 0), new THREE.Vector2(7.4, 0), new THREE.Vector2(0, 8)]); put(g, mesh(new THREE.ExtrudeGeometry(rs, { depth: 29.4, bevelEnabled: false }), slate), 0, 16, -30);
+  const fr = plane(14, 16, tex("cathFrontM", cathedralFront)); fr.position.set(0, 8, 0.12); g.add(fr);
+  const gab = new THREE.Shape([new THREE.Vector2(-7, 0), new THREE.Vector2(7, 0), new THREE.Vector2(0, 7.5)]); put(g, mesh(new THREE.ExtrudeGeometry(gab, { depth: 0.8, bevelEnabled: false }), stone), 0, 16, -0.5);
   put(g, box(0.25, 2.2, 0.25, GOLD()), 0, 24.6, -0.3); put(g, box(1.2, 0.25, 0.25, GOLD()), 0, 25.0, -0.3);
   // twin towers with spires, pinnacles and gold crosses
   const tw = tex("towerM", towerTex);
   for (const s of [-1, 1]) {
     const x = s * 9.6; put(g, box(5.4, 27, 5.4, stone), x, 13.5, -2);
-    const tf = plane(5.4, 21, tw); tf.position.set(x, 14, 0.72); g.add(tf);
+    const tf = plane(5.4, 21, tw); tf.position.set(x, 14, 0.82); g.add(tf);
     put(g, mesh(new THREE.ConeGeometry(3.4, 15, 8), slate), x, 27 + 7.5, -2, 0, Math.PI / 8);
     for (const [dx, dz] of [[-2.4, -2.4], [2.4, -2.4], [-2.4, 0.4], [2.4, 0.4]]) put(g, mesh(new THREE.ConeGeometry(0.45, 3.2, 6), stone), x + dx, 28.6, -2 + dz);
     put(g, box(0.22, 2.4, 0.22, GOLD()), x, 43.2, -2); put(g, box(1.2, 0.22, 0.22, GOLD()), x, 43.6, -2);
@@ -253,7 +253,7 @@ export const palaceHD = () => {
 export const house = (i: number, w: number, h: number, d = 9) => {
   const g = new THREE.Group();
   put(g, box(w, h, d, col("houseSide" + (i % 6), ["#e9c046", "#dd7e5e", "#7fb6c6", "#e8d6b8", "#a8c88a", "#d890a8"][i % 6])), 0, h / 2, 0);
-  const f = plane(w, h, tex("houseF" + (i % 6), () => houseTex(i % 6))); f.position.set(0, h / 2, d / 2 + 0.02); g.add(f);
+  const f = plane(w, h, tex("houseF" + (i % 6), () => houseTex(i % 6))); f.position.set(0, h / 2, d / 2 + 0.06); g.add(f);
   const roof = mesh(new THREE.ConeGeometry(Math.hypot(w, d) / 2 + 0.3, 3.4, 4), col("roofTile", "#b8553a")); roof.position.set(0, h + 1.7, 0); roof.rotation.y = Math.PI / 4; roof.scale.set(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414); g.add(roof);
   put(g, box(0.7, 2.2, 0.7, col("chim", "#8a4a3a")), w * 0.25, h + 1.8, -d * 0.2);
   return g;

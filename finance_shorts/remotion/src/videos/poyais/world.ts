@@ -17,6 +17,7 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** where each shot happens (for cloud placement) */
 const centre = (id: number): [number, number] => ((id >= 5 && id <= 8 && id !== 6) || id === 30 || id === 31 ? [PARA, 0] : id === 14 || id === 15 ? [HARB, 0] : (id >= 16 && id <= 20) || id === 26 || id === 43 || id === 44 ? [JUNG, 0] : id === 23 ? [VEN, 0] : [0, 0]);
 
+const GLINT = new THREE.Color("#fff3b0");
 export class World {
   root = new THREE.Group();
   sets = new Sets();
@@ -181,7 +182,8 @@ export class World {
     if (S.waterMat.map) S.waterMat.map.offset.y = -t * 0.18;
     S.gold.forEach((m, i) => { const [x, y, z] = goldPos(i, t); m.position.set(PARA + x, y, z); m.rotation.set(0.3 * Math.sin(t * 1.3 + i), t * 0.9 + i * 2, 0.3 * Math.cos(t + i)); });
     // gold nuggets twinkle
-    S.goldGlints.forEach((m, i) => (m.material as THREE.MeshBasicMaterial).color.set(Math.sin(t * 6 + i * 1.7) > 0.7 ? "#fff3b0" : i % 3 ? "#ffb400" : "#ffd84a").multiplyScalar(Math.sin(t * 6 + i * 1.7) > 0.7 ? 1.5 : 1.2));
+    // smooth glint (no hard on/off switch, which reads as flicker)
+    S.goldGlints.forEach((m, i) => { const k = Math.max(0, Math.sin(t * 2.2 + i * 1.7)) ** 6; (m.material as THREE.MeshBasicMaterial).color.set(i % 3 ? "#ffb400" : "#ffd84a").lerp(GLINT, k * 0.6).multiplyScalar(1.2 + 0.25 * k); });
     // the ship sails off (shot 14) / sails on the open sea (shot 15)
     S.ship.position.x = HARB + 4 + (id === 14 ? Math.max(0, t - 39.6) * 2.0 : 0);
     S.shipSea.position.x = HARB + 40 + (id === 15 ? (t - 42.4) * 1.5 : 0); S.shipSea.position.y = -1.42 + 0.12 * Math.sin(t * 1.6); S.shipSea.rotation.z = 0.03 * Math.sin(t * 1.3);
