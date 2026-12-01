@@ -8,14 +8,14 @@ import { cloudHD } from "../bridge/paint";
 import { Pool, Actor, Fx } from "../bridge/cast";
 import { Sets, PARA, HARB, JUNG, VEN } from "./sets";
 import { goldPos } from "./city";
-import { FPS, Shot, camAt, shotAt, RISE_T, STAMP_T } from "./story";
+import { FPS, Shot, camAt, shotAt, CRUMBLE_T, PRINT_T } from "./story";
 import { drawApp } from "./screens";
 import { stage } from "./cast";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** where each shot happens (for cloud placement) */
-const centre = (id: number): [number, number] => ((id >= 5 && id <= 8) || id === 30 || id === 31 ? [PARA, 0] : id === 14 || id === 15 ? [HARB, 0] : (id >= 16 && id <= 20) || id === 26 ? [JUNG, 0] : id === 23 ? [VEN, 0] : [0, 0]);
+const centre = (id: number): [number, number] => ((id >= 5 && id <= 8 && id !== 6) || id === 30 || id === 31 ? [PARA, 0] : id === 14 || id === 15 ? [HARB, 0] : (id >= 16 && id <= 20) || id === 26 || id === 43 || id === 44 ? [JUNG, 0] : id === 23 ? [VEN, 0] : [0, 0]);
 
 export class World {
   root = new THREE.Group();
@@ -27,6 +27,7 @@ export class World {
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#bccbec", 25, 420);
   private sunCache = new Map<number, THREE.Vector3>();
+  private shadowR = new Map<number, number>();
   private clouds: THREE.Mesh[] = [];
   private cloudMaps: Record<"day" | "golden", THREE.Texture[]>;
   private frustum = new THREE.Frustum(); private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -87,8 +88,13 @@ export class World {
     const sunDir = this.shotSun(s);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
-    const Rr = THREE.MathUtils.clamp(dist * 1.2 + 6, 8, 70);
-    this.sun.position.copy(focus).addScaledVector(sunDir, 220); this.sun.target.position.copy(focus);
+    // stable shadows: the shadow area is fixed per shot (from the shot's first frame) and its centre snaps to the
+    // shadow-map texel grid, so moving cameras no longer make shadow edges / dark roofs shimmer or flicker
+    let Rr = this.shadowR.get(s.id);
+    if (Rr === undefined) { const c0 = camAt(Math.ceil(s.s * FPS)); Rr = THREE.MathUtils.clamp(Math.hypot(c0.pos[0] - c0.look[0], c0.pos[1] - c0.look[1], c0.pos[2] - c0.look[2]) * 1.3 + 6, 8, 70); this.shadowR.set(s.id, Rr); }
+    const texel = (2 * Rr) / 2048, sf = focus.clone();
+    sf.set(Math.round(sf.x / texel) * texel, Math.round(sf.y / texel) * texel, Math.round(sf.z / texel) * texel);
+    this.sun.position.copy(sf).addScaledVector(sunDir, 220); this.sun.target.position.copy(sf);
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 480; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
@@ -153,14 +159,23 @@ export class World {
 
   private poseProps(t: number, id: number) {
     const S = this.sets;
-    // the dream city rises out of the map (hook), sinks when the stamp hits; it stands again at the end (loop)
-    const rise = (u: number) => { const x = Math.min(1, Math.max(0, u)), c = 1.4; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
-    let k = 0.001;
-    if (id === 1) k = t < STAMP_T ? Math.max(0.001, rise((t - RISE_T) / 0.7)) : Math.max(0.001, 1 - (t - STAMP_T) / 0.3);
-    else if (id === 27) k = 1;
-    else if (id === 6) k = 1;
+    // HOOK: the dream city stands on the map, then crumbles and sinks while jungle grows in its place
+    const back = (u: number) => { const x = Math.min(1, Math.max(0, u)), c = 1.5; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+    let k = 1, jk = 0;
+    if (id === 1) { k = t < CRUMBLE_T ? 1 : Math.max(0.001, 1 - ((t - CRUMBLE_T) / 0.45) ** 1.5); jk = Math.max(0, back((t - CRUMBLE_T - 0.12) / 0.5)); }
+    else if (id === 46 || id === 45) { k = 0.001; jk = 0; }
+    else if (id === 24 || id === 25) { k = 0.001; jk = 0; }
     S.mini.scale.set(1, k, 1); S.mini.visible = k > 0.002;
+    S.mini.rotation.z = id === 1 && t > CRUMBLE_T ? 0.06 * Math.sin((t - CRUMBLE_T) * 30) * (1 - k) : 0;
+    const js = S.miniJungle.userData.s as number; S.miniJungle.scale.set(js, Math.max(0.001, js * jk), js); S.miniJungle.visible = jk > 0.01;
+    // the printing press stamps (shot 11) and the stack of fresh notes grows
+    const press = id === 11 && t >= PRINT_T ? ((t - PRINT_T) % 0.55) / 0.55 : 1;
+    S.platen.position.y = 1.5 - 0.42 * (press < 0.3 ? Math.sin((press / 0.3) * Math.PI) : 0);
+    const shown = id === 11 ? Math.min(14, Math.max(2, Math.floor((t - 27.0) * 6))) : 14;
+    S.noteStack.children.forEach((c, i) => (c.visible = i < shown));
     S.phoneMap.visible = id === 24 || id === 25;
+    S.wreck.visible = id === 20 || id === 44;
+    S.shipAway.position.z = 70 + (id === 44 ? (t - 51.95) * 3 : 0); S.shipAway.position.y = -1.42 + 0.1 * Math.sin(t * 1.4);
     if (id === 24 || id === 25 || id === 26) drawApp(S.appTex, t);
     // the river flows toward +z and carries the gold
     if (S.waterMat.map) S.waterMat.map.offset.y = -t * 0.18;
@@ -168,7 +183,7 @@ export class World {
     // gold nuggets twinkle
     S.goldGlints.forEach((m, i) => (m.material as THREE.MeshBasicMaterial).color.set(Math.sin(t * 6 + i * 1.7) > 0.7 ? "#fff3b0" : i % 3 ? "#ffb400" : "#ffd84a").multiplyScalar(Math.sin(t * 6 + i * 1.7) > 0.7 ? 1.5 : 1.2));
     // the ship sails off (shot 14) / sails on the open sea (shot 15)
-    S.ship.position.x = HARB + 4 + (id === 14 ? Math.max(0, t - 44.2) * 2.2 : 0);
-    S.shipSea.position.x = HARB + 40 + (id === 15 ? (t - 47.3) * 1.5 : 0); S.shipSea.position.y = -0.5 + 0.12 * Math.sin(t * 1.6); S.shipSea.rotation.z = 0.03 * Math.sin(t * 1.3);
+    S.ship.position.x = HARB + 4 + (id === 14 ? Math.max(0, t - 39.6) * 2.0 : 0);
+    S.shipSea.position.x = HARB + 40 + (id === 15 ? (t - 42.4) * 1.5 : 0); S.shipSea.position.y = -1.42 + 0.12 * Math.sin(t * 1.6); S.shipSea.rotation.z = 0.03 * Math.sin(t * 1.3);
   }
 }

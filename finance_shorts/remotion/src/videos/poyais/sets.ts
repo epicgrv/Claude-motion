@@ -84,6 +84,20 @@ const guideTex = () => ctex("py_guide", 512, 680, (g) => {
   g.fillStyle = "#e8c45a"; g.textAlign = "center"; g.font = `900 64px ${SERIF}`; g.fillText("POYAIS", 256, 230);
   g.font = `700 34px ${SERIF}`; g.fillText("A GUIDE FOR", 256, 330); g.fillText("SETTLERS", 256, 375); g.font = `italic 700 30px ${SERIF}`; g.fillText("London, 1822", 256, 560);
 });
+const guidePages = () => ctex("py_guidePages", 1400, 920, (g, r) => {
+  parchment(g, 1400, 920, r); g.fillStyle = "rgba(60,40,20,.25)"; g.fillRect(694, 0, 12, 920);
+  g.fillStyle = "#5a2a16"; g.textAlign = "center"; g.font = `900 72px ${SERIF}`; g.fillText("POYAIS", 350, 150); g.font = `italic 700 40px ${SERIF}`; g.fillText("A Guide for Settlers", 350, 215);
+  g.fillStyle = "#3a2414"; g.font = `700 34px ${SERIF}`; ["The capital, St. Joseph,", "has a cathedral, an opera", "house and a fine bank.", "The rivers carry gold.", "The soil gives three", "harvests a year."].forEach((l, i) => g.fillText(l, 350, 320 + i * 62));
+  // right page: a colour engraving of the promised city
+  const X0 = 760, Y0 = 70, W = 580, H = 780; const sky = g.createLinearGradient(0, Y0, 0, Y0 + H * 0.5); sky.addColorStop(0, "#7fb8e8"); sky.addColorStop(1, "#d8ecf8"); g.fillStyle = sky; g.fillRect(X0, Y0, W, H);
+  g.fillStyle = "#7fbf5a"; g.fillRect(X0, Y0 + H * 0.55, W, H * 0.45);
+  g.fillStyle = "#3f9ad0"; g.beginPath(); g.moveTo(X0 + W * 0.42, Y0 + H * 0.55); g.lineTo(X0 + W * 0.58, Y0 + H * 0.55); g.lineTo(X0 + W * 0.8, Y0 + H); g.lineTo(X0 + W * 0.2, Y0 + H); g.fill();
+  for (let i = 0; i < 26; i++) { g.fillStyle = "#ffd23a"; g.beginPath(); g.arc(X0 + W * (0.3 + r() * 0.4), Y0 + H * (0.62 + r() * 0.35), 5 + r() * 6, 0, 7); g.fill(); }
+  g.fillStyle = "#f1ead8"; g.fillRect(X0 + 40, Y0 + 230, 120, 220); g.fillStyle = "#5a6478"; g.beginPath(); g.moveTo(X0 + 40, Y0 + 230); g.lineTo(X0 + 100, Y0 + 120); g.lineTo(X0 + 160, Y0 + 230); g.fill();
+  g.fillStyle = "#f4e2c0"; g.fillRect(X0 + 220, Y0 + 300, 160, 150); g.fillStyle = "#3fae96"; g.beginPath(); g.arc(X0 + 300, Y0 + 300, 70, Math.PI, 0); g.fill(); g.fillStyle = "#e8b83a"; g.fillRect(X0 + 294, Y0 + 205, 12, 30);
+  g.fillStyle = "#ece2cc"; g.fillRect(X0 + 420, Y0 + 320, 140, 130); g.beginPath(); g.moveTo(X0 + 410, Y0 + 320); g.lineTo(X0 + 490, Y0 + 270); g.lineTo(X0 + 570, Y0 + 320); g.fill(); g.fillStyle = "#e8b83a"; g.beginPath(); g.arc(X0 + 490, Y0 + 300, 14, 0, 7); g.fill();
+  g.strokeStyle = "#5a2a16"; g.lineWidth = 10; g.strokeRect(X0, Y0, W, H);
+});
 const booksTex = () => ctex("py_books", 1024, 256, (g, r) => {
   g.fillStyle = "#2a1810"; g.fillRect(0, 0, 1024, 256);
   for (let x = 4; x < 1020;) { const w = 18 + r() * 26, h = 170 + r() * 70; g.fillStyle = ["#6a2a26", "#2f4a3a", "#3a3f6a", "#7a5a2a", "#4a2a3a"][Math.floor(r() * 5)]; g.fillRect(x, 256 - h, w, h); g.fillStyle = "rgba(232,196,90,.7)"; g.fillRect(x + 3, 256 - h + 20, w - 6, 5); g.fillRect(x + 3, 256 - 30, w - 6, 4); x += w + 2; }
@@ -100,10 +114,10 @@ const bondTex = () => ctex("py_bond", 1400, 1000, (g, r) => {
   parchment(g, 1400, 1000, r);
   g.strokeStyle = "#1f4a3a"; g.lineWidth = 26; g.strokeRect(30, 30, 1340, 940); g.lineWidth = 6; g.strokeRect(70, 70, 1260, 860);
   for (let i = 0; i < 40; i++) { g.strokeStyle = "rgba(31,74,58,.35)"; g.lineWidth = 3; g.beginPath(); g.arc(700, 520, 180 + i * 4, 0, 7); g.stroke(); }
-  g.fillStyle = "#1f4a3a"; g.textAlign = "center"; g.font = `900 70px ${SERIF}`; g.fillText("KINGDOM OF POYAIS", 700, 200);
-  g.font = `900 110px ${SERIF}`; g.fillStyle = "#7a1f1a"; g.fillText("GOVERNMENT BOND", 700, 380);
-  g.fillStyle = "#1f4a3a"; g.font = `900 230px ${SERIF}`; g.fillText("£100", 700, 650);
-  g.font = `italic 700 50px ${SERIF}`; g.fillText("Six per cent · Interest guaranteed", 700, 780);
+  const fit = (txt: string, y: number, size: number, style: string, colr: string, maxW = 1080) => { g.font = `${style} ${size}px ${SERIF}`; const w = g.measureText(txt).width, k = Math.min(1, maxW / w); g.save(); g.translate(700, y); g.scale(k, 1); g.fillStyle = colr; g.fillText(txt, 0, 0); g.restore(); };
+  g.textAlign = "center";
+  fit("KINGDOM OF POYAIS", 200, 70, "900", "#1f4a3a"); fit("GOVERNMENT BOND", 370, 104, "900", "#7a1f1a", 1000);
+  fit("£100", 640, 220, "900", "#1f4a3a", 900); fit("Six per cent · Interest guaranteed", 780, 48, "italic 700", "#1f4a3a", 960);
   g.fillStyle = "#c0262f"; g.beginPath(); g.arc(1170, 820, 70, 0, 7); g.fill(); g.fillStyle = "#f3e3bd"; g.font = `900 46px ${SERIF}`; g.fillText("P", 1170, 836);
 });
 /** Poyais bank note (made-up) */
@@ -137,6 +151,13 @@ export class Sets {
   root = new THREE.Group();
   /** the miniature dream city on the map (scale.y animated: rises / sinks) */
   mini = new THREE.Group();
+  miniJungle = new THREE.Group();
+  /** the press platen (moves up / down) and the growing stack of printed notes */
+  platen = new THREE.Group();
+  noteStack = new THREE.Group();
+  shipAway = new THREE.Group();
+  /** the abandoned trunk + fallen POYAIS sign on the beach (only after the colony failed) */
+  wreck = new THREE.Group();
   /** modern phone screen (fake investment app) */
   appTex = new DynTex(540, 1080);
   phoneMap = new THREE.Group();
@@ -228,8 +249,11 @@ export class Sets {
     b.build(g);
     // map, guidebook, quill + inkpot, candles, globe
     const map = plane(2.8, 1.6, lam("py_mapM", () => ({ map: mapTex() }))); map.rotation.x = -Math.PI / 2; at(map, X, T + 0.004, -2.1); map.receiveShadow = true; g.add(map);
-    const book = box(0.36, 0.05, 0.48, col("bookC", "#5a2a16")); at(book, X - 1.15, T + 0.025, -2.15, 0.25); g.add(book);
-    const cover = plane(0.34, 0.46, lam("py_guideM", () => ({ map: guideTex() }))); cover.rotation.set(-Math.PI / 2, 0, 0.25); at(cover, X - 1.15, T + 0.052, -2.15); cover.rotation.z = 0.25; g.add(cover);
+    // the guidebook lies OPEN: left page title + text, right page a colour picture of the "capital"
+    const bookG = new THREE.Group();
+    bookG.add(at(box(0.74, 0.03, 0.5, col("bookC", "#5a2a16")), 0, 0.015, 0));
+    const pages = plane(0.7, 0.46, lam("py_guidePages", () => ({ map: guidePages() }))); pages.rotation.x = -Math.PI / 2; pages.position.set(0, 0.032, 0); bookG.add(pages);
+    bookG.position.set(X - 1.0, T, -2.2); bookG.rotation.y = 0.12; g.add(bookG); void guideTex;
     g.add(at(cyl(0.05, 0.06, 0.08, col("ink", "#14101a"), 12), X + 1.2, T + 0.04, -1.5));
     const quill = mesh(new THREE.ConeGeometry(0.03, 0.42, 6), col("quill", "#f4f1ea")); quill.position.set(X + 1.24, T + 0.24, -1.5); quill.rotation.z = -0.4; g.add(quill);
     for (const [cx, cz] of [[-1.45, -2.9], [1.45, -2.95]]) { g.add(at(cyl(0.035, 0.035, 0.22, col("candle", "#f4ead0"), 10), X + cx, T + 0.11, cz)); g.add(at(mesh(new THREE.SphereGeometry(0.035, 8, 6), glow("#ffd27a"), false), X + cx, T + 0.26, cz)); }
@@ -241,7 +265,11 @@ export class Sets {
     const mo = operaHD(); mo.scale.setScalar(s); m.add(at(mo, 0.06, 0, -0.08));
     const mb = bankHD(); mb.scale.setScalar(s); m.add(at(mb, 0.42, 0, 0.06));
     const pb = new Batch(); [[-0.55, 0.16], [-0.12, 0.2], [0.24, 0.22], [0.66, 0.12], [-0.5, -0.2], [0.25, -0.25]].forEach(([px, pz], i) => this.palm(pb, px / s, pz / s, 9, i)); const pg = new THREE.Group(); pb.build(pg); pg.scale.setScalar(s); m.add(pg);
-    at(m, ...CITY_ON_MAP); m.scale.set(1, 0.001, 1); g.add(m);
+    at(m, ...CITY_ON_MAP); m.scale.set(1, 1, 1); g.add(m);
+    m.traverse((o) => { o.castShadow = false; o.receiveShadow = false; });
+    const js = 0.045, jb = new Batch(); for (let i = 0; i < 30; i++) this.jTree(jb, (hh(i, 41) - 0.5) * 1.35 / js, (hh(i, 42) - 0.5) * 0.6 / js, 5 + hh(i, 43) * 3, i + 300);
+    for (let i = 0; i < 14; i++) this.fern(jb, (hh(i, 44) - 0.5) * 1.3 / js, (hh(i, 45) - 0.5) * 0.6 / js, 1.2, i + 330);
+    const jg = this.miniJungle; jb.build(jg, false); jg.userData.s = js; jg.scale.set(js, 0.001, js); at(jg, ...CITY_ON_MAP); jg.visible = false; g.add(jg);
     // modern phone lying on the map (shots 24-25)
     const ph = this.phoneMap; ph.add(at(box(0.16, 0.012, 0.32, col("phone", "#14101a")), 0, 0, 0));
     const scr = plane(0.145, 0.295, pic(this.appTex.tex)); scr.rotation.x = -Math.PI / 2; at(scr, 0, 0.0065, 0); ph.add(scr);
@@ -336,6 +364,12 @@ export class Sets {
     for (let k = 0; k < 4; k++) b.add(G(new THREE.BoxGeometry(0.5, 0.03, 0.03), X + 3.75, 2.0, -1.97, 0, 0, (k * Math.PI) / 4), iron);
     b.build(g);
     const ns = plane(1.5, 0.75, pic(notesTex())); ns.rotation.x = -Math.PI / 2; at(ns, X + 3.75, 1.012, -3.5); g.add(ns);
+    // platen that stamps down onto the sheet, and the growing stack of fresh notes on a tray in front
+    this.platen.add(at(box(1.2, 0.18, 1.0, col("platen", "#2a2c34")), 0, 0, 0)); this.platen.add(at(cyl(0.06, 0.06, 0.6, brass, 8), 0, 0.38, 0));
+    at(this.platen, X + 3.75, 1.5, -3.5); g.add(this.platen);
+    g.add(at(box(1.0, 0.06, 0.6, col("tray", "#6a4a2a")), X + 3.75, 0.95, -2.35));
+    for (let k = 0; k < 14; k++) { const n = plane(0.5, 0.22, pic(ctex("py_noteTop" + (k % 2), 420, 180, (gg) => noteDraw(gg, 6, 6, 408, 168, k)))); n.rotation.set(-Math.PI / 2, 0, (k % 3 - 1) * 0.08); n.position.set((k % 2) * 0.22 - 0.11, 0.035 + k * 0.012, 0); this.noteStack.add(n); }
+    at(this.noteStack, X + 3.75, 0.95, -2.35); g.add(this.noteStack);
     const pressSign = plane(1.6, 0.36, pic(signTex("py_press", ["BANK OF POYAIS"], { bg: "#1f4a6a", fg: "#f4f1ea", w: 900, h: 200, sizes: [100], shadow: false, font: SERIF }))); at(pressSign, X + 3.75, 2.53, -2.79); g.add(pressSign);
     const sg = plane(4.6, 0.8, pic(signTex("py_loan", ["POYAIS LOAN OFFICE"], { bg: "#1f4a3a", fg: "#e8c45a", w: 1400, h: 240, sizes: [130], shadow: false, font: SERIF }))); at(sg, X - 1.0, 3.55, -7.95); g.add(sg);
     for (const px of [-4.6, 2.6]) { const p = plane(1.2, 1.7, lam("py_posterM", () => ({ map: posterTex() }))); at(p, X + px, 2.2, -7.95); g.add(p); }
@@ -351,25 +385,57 @@ export class Sets {
   }
 
   // ================= HARBOUR + SHIP =================
+  /** a tall ship (1820s brig): lofted planked hull with gunports, stern castle, bowsprit + jibs, three masts with
+   *  billowing square sails, shrouds, flags, and a foam line at the waterline (local y = 1.0) */
   private makeShip(s: number) {
-    const g = new THREE.Group(), hull = col("hull", "#4a2c1a"), trim = col("hullT", "#e8c45a"), mast = col("mast", "#6a4a2a");
-    const sail = new THREE.MeshLambertMaterial({ color: "#fff3dc", emissive: "#5a4a30", side: THREE.DoubleSide });
-    const hs = new THREE.Shape([new THREE.Vector2(-7, 2.4), new THREE.Vector2(8.6, 2.4), new THREE.Vector2(6.2, 0), new THREE.Vector2(-5.6, 0), new THREE.Vector2(-7.3, 1.2)]);
-    const hm = mesh(new THREE.ExtrudeGeometry(hs, { depth: 3.4, bevelEnabled: false }), hull); hm.position.set(0, 0, -1.7); g.add(hm);
-    g.add(at(box(15.4, 0.22, 3.5, trim), 0.4, 2.35, 0)); g.add(at(box(14, 0.18, 3.46, col("hullB", "#e8dcc0")), 0.2, 1.25, 0));
-    for (let k = 0; k < 8; k++) for (const sz of [1.72, -1.72]) g.add(at(box(0.45, 0.4, 0.05, col("port", "#1a1410")), -4.6 + k * 1.4, 1.75, sz));
-    g.add(at(box(2.4, 1.2, 3.2, hull), -6.0, 3.0, 0)); g.add(at(cyl(0.08, 0.1, 6, mast, 6), 10.4, 3.6, 0).rotateZ(-1.15) as THREE.Object3D);
-    for (const [mx, mh] of [[-3.4, 12], [1.6, 14], [5.6, 10]] as [number, number][]) {
-      g.add(at(cyl(0.16, 0.22, mh, mast, 8), mx, 2.4 + mh / 2, 0));
-      for (let k = 0; k < 3; k++) {
-        const w = 5.2 - k * 1.1, h = mh * 0.25, y = 3.4 + k * mh * 0.28 + h / 2;
-        const sl = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, h, 10, 1, true, -w / 8.4, w / 4.2), sail); sl.castShadow = true;
-        sl.position.set(mx - 3.75, y, 0); sl.rotation.y = Math.PI / 2; g.add(sl);
-        g.add(at(cyl(0.06, 0.06, w + 0.4, mast, 6), mx + 0.35, y + h / 2, 0).rotateX(Math.PI / 2) as THREE.Object3D);
-      }
+    const g = new THREE.Group(), L = 18, N = 36, M = 12, keel = 0, deck = 2.7;
+    const hullTex = ctex("py_hullT", 1024, 256, (gg, r) => {
+      gg.fillStyle = "#4a2c1a"; gg.fillRect(0, 0, 1024, 256);
+      for (let y = 0; y < 256; y += 16) { gg.fillStyle = r() < 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.08)"; gg.fillRect(0, y, 1024, 14); }
+      gg.fillStyle = "#e8c45a"; gg.fillRect(0, 150, 1024, 12); gg.fillStyle = "#e8dcc0"; gg.fillRect(0, 176, 1024, 34);
+      for (let k = 0; k < 14; k++) { gg.fillStyle = "#1a1410"; gg.fillRect(150 + k * 52, 182, 22, 22); }
+      gg.fillStyle = "#2a1a10"; gg.fillRect(0, 236, 1024, 20); gg.fillStyle = "#1f3a2a"; gg.fillRect(0, 0, 1024, 40);
+    });
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, x = -L / 2 + t * L;
+      let half = 2.1 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 6)); if (t > 0.55) half *= 1 - 0.75 * ((t - 0.55) / 0.45) ** 1.6;
+      const sheer = deck + 0.5 * (2 * t - 1) ** 2 + (t < 0.15 ? 0.6 * (1 - t / 0.15) : 0);
+      for (let j = 0; j <= M; j++) { const th = -Math.PI / 2 + (j / M) * Math.PI; pos.push(x, keel + (sheer - keel) * (1 - Math.cos(th)) * (Math.abs(th) > 1.2 ? 1 : 1), half * Math.sin(th)); uv.push(t, Math.abs(j / M - 0.5) * 2); }
     }
-    for (const [ax, bx] of [[-3.4, -7], [1.6, -3.4], [5.6, 1.6], [5.6, 10.4]] as [number, number][]) { const a = new THREE.Vector3(ax, ax === 5.6 && bx === 10.4 ? 14 : 13, 0), b = new THREE.Vector3(bx, 2.6, 0); const r = cyl(0.025, 0.025, a.distanceTo(b), col("rope", "#3a2a20"), 4); r.position.copy(a).add(b).multiplyScalar(0.5); r.lookAt(b); r.rotateX(Math.PI / 2); g.add(r); }
-    g.add(at(box(0.05, 0.9, 1.6, col("flagR", "#1f6a4a")), 1.6, 16.9, 0.8));
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); hg.setIndex(idx); hg.computeVertexNormals();
+    const hullM = new THREE.MeshLambertMaterial({ map: hullTex, side: THREE.DoubleSide }); const hull = new THREE.Mesh(hg, hullM); hull.castShadow = true; g.add(hull);
+    // deck, stern castle with gold-trimmed windows, rails
+    g.add(at(box(L * 0.86, 0.1, 3.6, col("deckW", "#a9794a")), 0.2, deck - 0.35, 0));
+    const castle = box(3.4, 1.4, 3.8, col("hull", "#4a2c1a")); castle.position.set(-L / 2 + 2.0, deck + 0.35, 0); g.add(castle);
+    const winT = ctex("py_sternWin", 256, 128, (gg) => { gg.fillStyle = "#4a2c1a"; gg.fillRect(0, 0, 256, 128); gg.fillStyle = "#e8c45a"; gg.fillRect(0, 0, 256, 12); gg.fillRect(0, 116, 256, 12); for (let k = 0; k < 4; k++) { gg.fillStyle = "#e8c45a"; gg.fillRect(18 + k * 60, 30, 44, 64); gg.fillStyle = "#ffd98a"; gg.fillRect(24 + k * 60, 36, 32, 52); } });
+    for (const sz of [1.91, -1.91]) { const w = plane(3.2, 1.2, new THREE.MeshLambertMaterial({ map: winT, side: THREE.DoubleSide })); w.position.set(-L / 2 + 2.0, deck + 0.4, sz); g.add(w); }
+    for (const sz of [1.7, -1.7]) g.add(at(box(L * 0.7, 0.12, 0.08, col("hullT", "#e8c45a")), 1.0, deck + 0.35, sz));
+    // masts, yards, billowing square sails (lit cream), topsails
+    const mast = col("mast", "#6a4a2a"), sail = new THREE.MeshLambertMaterial({ color: "#fbf4e2", emissive: "#4a4030", side: THREE.DoubleSide });
+    for (const [mx, mh] of [[-4.0, 15], [1.4, 17], [5.8, 13]] as [number, number][]) {
+      g.add(at(cyl(0.18, 0.26, mh, mast, 10), mx, deck + mh / 2 - 0.4, 0));
+      g.add(at(cyl(0.5, 0.5, 0.25, mast, 10), mx, deck + mh * 0.62, 0));                                 // fighting top
+      for (let k = 0; k < 3; k++) {
+        const w = 6.4 - k * 1.5, h = mh * 0.23, y = deck + 1.6 + k * mh * 0.27 + h / 2;
+        g.add(at(cyl(0.08, 0.08, w + 0.8, mast, 6), mx + 0.25, y + h / 2, 0).rotateX(Math.PI / 2) as THREE.Object3D);
+        const sl = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.0, h, 12, 1, true, -w / 10, w / 5), sail); sl.castShadow = true;
+        sl.position.set(mx - 4.6, y, 0); sl.rotation.y = Math.PI / 2; g.add(sl);
+      }
+      // shrouds: rope ladders from the top down to both rails
+      for (const sz of [1.9, -1.9]) for (let r2 = -2; r2 <= 2; r2++) { const a = new THREE.Vector3(mx, deck + mh * 0.62, 0), b2 = new THREE.Vector3(mx + r2 * 0.35, deck + 0.3, sz); const rp = cyl(0.02, 0.02, a.distanceTo(b2), col("rope", "#3a2a20"), 4); rp.position.copy(a).add(b2).multiplyScalar(0.5); rp.lookAt(b2); rp.rotateX(Math.PI / 2); g.add(rp); }
+      const fl = plane(1.6, 0.5, new THREE.MeshLambertMaterial({ color: "#c0262f", side: THREE.DoubleSide })); fl.position.set(mx - 0.8, deck + mh - 0.1, 0); g.add(fl);
+    }
+    // bowsprit + two triangular jib sails
+    const bs = cyl(0.12, 0.16, 7, mast, 8); bs.position.set(L / 2 + 1.6, deck + 1.4, 0); bs.rotation.z = -1.25; g.add(bs);
+    for (const [k, tw] of [[0, 1], [1, 0.75]] as [number, number][]) { const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-4.2 * tw, 0), new THREE.Vector2(-0.2, 8.5 * tw)]); const jm = new THREE.Mesh(new THREE.ShapeGeometry(sh), sail); jm.position.set(L / 2 + 3.6 - k * 1.4, deck + 1.0 + k * 0.6, 0); g.add(jm); }
+    // green Poyais ensign at the stern
+    const ens = plane(2.0, 1.25, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: ctex("py_ensign", 256, 160, (gg) => { gg.fillStyle = "#1f6a4a"; gg.fillRect(0, 0, 256, 160); gg.fillStyle = "#e8c45a"; gg.fillRect(0, 60, 256, 40); gg.fillRect(80, 0, 40, 160); }) }));
+    ens.position.set(-L / 2 - 0.2, deck + 2.6, 0); g.add(ens); g.add(at(cyl(0.05, 0.05, 3, mast, 6), -L / 2 + 0.6, deck + 1.9, 0));
+    // foam line at the waterline (local y 1.0)
+    const foam = new THREE.Mesh(new THREE.RingGeometry(1, 1.25, 48), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
+    foam.rotation.x = -Math.PI / 2; foam.position.set(0.4, 1.02, 0); foam.scale.set(L * 0.5, 2.0, 1); g.add(foam);
     g.scale.setScalar(s); return g;
   }
   private harbour() {
@@ -380,8 +446,8 @@ export class Sets {
     for (let k = 0; k < 4; k++) b.add(boxGeo(V(X - 12 + k * 2.6, 0.6, 4), V(X - 11 + k * 2.6, 1.4, 5), 0), col("crate", "#a9794a"));
     for (let i = 0; i < 6; i++) b.add(boxGeo(V(X - 40 + i * 9, 0.6, 12), V(X - 33 + i * 9, 6 + hh(i, 2) * 6, 22), 0), col("whouse" + (i % 2), i % 2 ? "#6a4a3a" : "#5a4a4a"));
     b.build(g);
-    this.ship.add(this.makeShip(1)); at(this.ship, X + 4, -0.5, -6); g.add(this.ship);
-    this.shipSea.add(this.makeShip(1)); at(this.shipSea, X + 40, -0.5, -14, 0.35); g.add(this.shipSea);
+    this.ship.add(this.makeShip(1)); at(this.ship, X + 4, -1.42, -6); g.add(this.ship);
+    this.shipSea.add(this.makeShip(1)); at(this.shipSea, X + 40, -1.42, -14, 0.35); g.add(this.shipSea);
     // far coast line (seen from the sea)
     const fb = new Batch(); for (let i = 0; i < 10; i++) fb.add(G(new THREE.ConeGeometry(10 + hh(i, 3) * 8, 8 + hh(i, 4) * 8, 7), X + 10 + i * 12, 2, -80 - hh(i, 5) * 8), col("coastG", "#3f7a4a")); fb.build(g);
   }
@@ -411,8 +477,10 @@ export class Sets {
     sign("opera", ["OPERA HOUSE"], X + 1.9, 2.1, -3.14, -0.06);
     sign("bankJ", ["BANK"], X + 0.2, 2.0, -4.64, 0.04, 1.2);
     // the abandoned trunk + fallen sign on the beach (shot 20)
-    g.add(at(box(1.0, 0.45, 0.6, col("trunk", "#7a4a2a")), X - 1.2, 0.22, 5.2, 0.3));
-    const fallen = plane(1.6, 0.58, pic(woodSign("poyaisB", ["POYAIS"]))); fallen.rotation.set(-Math.PI / 2 + 0.25, 0, 0.4); at(fallen, X - 0.2, 0.1, 6.0); fallen.rotation.set(-Math.PI / 2 + 0.25, 0, 0.4); g.add(fallen);
+    this.wreck.add(at(box(1.0, 0.45, 0.6, col("trunk", "#7a4a2a")), X - 1.2, 0.22, 5.2, 0.3)); g.add(this.wreck);
+    const fallen = plane(1.6, 0.58, pic(woodSign("poyaisB", ["POYAIS"]))); fallen.rotation.set(-Math.PI / 2 + 0.25, 0, 0.4); at(fallen, X - 0.2, 0.1, 6.0); fallen.rotation.set(-Math.PI / 2 + 0.25, 0, 0.4); this.wreck.add(fallen);
+    // the ship sailing away from the beach ("no ship home")
+    this.shipAway.add(this.makeShip(1)); at(this.shipAway, X + 12, -1.42, 70, 0.5); g.add(this.shipAway);
     // phone on the jungle desk
     const ph = new THREE.Group(); ph.add(at(box(0.16, 0.012, 0.32, col("phone", "#14101a")), 0, 0, 0));
     const scr = plane(0.145, 0.295, pic(this.appTex.tex)); scr.rotation.x = -Math.PI / 2; at(scr, 0, 0.0065, 0); ph.add(scr);
@@ -451,12 +519,18 @@ export class Sets {
     b.add(boxGeo(V(X - 22, 0, -16), V(X + 22, 13.7, -6.05), 0), col("colonial", "#e8bd44"));
     b.add(boxGeo(V(X - 22.6, 13.7, -16.4), V(X + 22.6, 14.3, -5.4), 0), col("vRoof", "#b8553a"));
     b.add(boxGeo(V(X + 12, 0, -14), V(X + 17, 22, -9), 0), col("colonial", "#e8bd44"));
-    b.add(G(new THREE.ConeGeometry(3.8, 5, 4), X + 14.5, 24.5, -11.5, 0, Math.PI / 4, 0), col("vRoof", "#b8553a"));
     b.add(boxGeo(V(X + 13.5, 16, -8.98), V(X + 15.5, 19, -8.9), 0), col("bell", "#3a2a24"));
     for (let i = 0; i < 8; i++) this.palm(b, X + (i % 2 ? 1 : -1) * (4.5 + i * 1.8), -2.5 + (i % 3) * 2.4, 6 + hh(i, 4) * 2, i + 70);
     b.add(G(new THREE.CylinderGeometry(1.6, 1.8, 0.9, 24), X - 5, 0.45, -1.5), col("fountain", "#e8e0d0"));
     b.add(G(new THREE.CylinderGeometry(0.4, 0.55, 2.4, 12), X - 5, 1.6, -1.5), col("fountain", "#e8e0d0"));
     b.build(g);
+    const vb = new Batch(), white = col("venWhite", "#f7f0e0"), iron = col("venIron", "#2a2430");
+    for (let k = 0; k <= 11; k++) { const x = X - 22 + k * 4; vb.add(boxGeo(V(x - 0.32, 0, -6.0), V(x + 0.32, 7.3, -5.55), 0), white); vb.add(boxGeo(V(x - 0.42, 0, -6.0), V(x + 0.42, 0.5, -5.45), 0), white); }
+    vb.add(boxGeo(V(X - 22.3, 7.2, -6.05), V(X + 22.3, 7.6, -5.3), 0), white); vb.add(boxGeo(V(X - 22.5, 13.3, -6.05), V(X + 22.5, 13.8, -5.2), 0), white);
+    for (let k = 0; k < 11; k++) { const cx = X - 22 + (93 + k * 186) / 2048 * 44; vb.add(boxGeo(V(cx - 1.35, 7.85, -6.0), V(cx + 1.35, 8.0, -5.2), 0), white); vb.add(boxGeo(V(cx - 1.35, 8.85, -5.25), V(cx + 1.35, 8.95, -5.15), 0), iron); for (let q = 0; q < 9; q++) vb.add(boxGeo(V(cx - 1.25 + q * 0.31, 8.0, -5.24), V(cx - 1.21 + q * 0.31, 8.88, -5.18), 0), iron); }
+    vb.build(g);
+    const dome = mesh(new THREE.SphereGeometry(2.9, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), col("venDome", "#3f8a9a")); dome.position.set(X + 14.5, 22, -11.5); g.add(dome);
+    g.add(at(cyl(0.6, 0.8, 1.6, white, 12), X + 14.5, 25.6, -11.5)); g.add(at(box(0.18, 1.4, 0.18, col("gold", "#e8c45a")), X + 14.5, 27.0, -11.5)); g.add(at(box(0.8, 0.18, 0.18, col("gold", "#e8c45a")), X + 14.5, 27.3, -11.5));
     const fl = plane(2.6, 1.6, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: ctex("py_venFlag", 240, 150, (gg) => { gg.fillStyle = "#f2c94c"; gg.fillRect(0, 0, 240, 50); gg.fillStyle = "#1d3f8a"; gg.fillRect(0, 50, 240, 50); gg.fillStyle = "#c0262f"; gg.fillRect(0, 100, 240, 50); }) }));
     at(fl, X - 1.6, 15.6, -6.2); g.add(fl); g.add(at(cyl(0.06, 0.06, 4, col("pole", "#d9d2c2"), 6), X - 3.0, 15.3, -6.2));
   }

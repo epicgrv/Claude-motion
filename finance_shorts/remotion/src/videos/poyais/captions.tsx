@@ -20,8 +20,8 @@ const styleAt = (t: number): { kind: "multi" | "single"; look: Look } => { void 
 type Kind = "money" | "accent" | "scratch" | "small" | "normal";
 const YEAR = /^(19\d\d|\d+(st|nd|rd|th))/i;
 const MONEY = /\$|£|million|billion|pounds|^\d{1,3}(,\d{3})*[.,]?$/i;
-const ACCENT = /country|prince|poyais|paradise|gold|crazy|bonds|money|savings|jobs|shoemaker|princess|palace|craziest|land|trees|bank|guessed|fever|home|france|again|free|pension|trick|guaranteed|jungle|believed|honest|yes|no\b|maps|guidebook|cathedral|opera|investors|title|london|venezuela|settlers/i;
-const SCRATCH = /^(exist|fake|wasn't|never)[.,!?]*$/i;
+const ACCENT = /country|existed|investors|never|prince|poyais|title|map|capital|opera|bank|gold|rush|bonds|money|savings|shoemaker|princess|palace|scam|craziest|land|sea|beach|trees|guessed|swamps|fever|home|settlers|macgregor|france|again|arrested|trial|free|venezuela|pension|trick|app|guaranteed|jungle|believed|honest|yes|no\b|london|ballroom|gentlemen|glass/i;
+const SCRATCH = /^existed[.,]?$/i;
 const SMALL = /^(a|an|the|to|of|at|for|and|in|is|he|it|so|but|with|on|we|do|was|his|him|be|by|that's|what|who|this|plus|two)[.,!?…]*$/i;
 const kindOf = (w: string): Kind => (YEAR.test(w) ? "normal" : MONEY.test(w) ? "money" : SCRATCH.test(w) ? "scratch" : ACCENT.test(w) ? "accent" : SMALL.test(w) ? "small" : "normal");
 
@@ -49,7 +49,7 @@ const easeOut = (u: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 2;
 const backOut = (u: number) => { const x = Math.min(1, Math.max(0, u)), c = 1.6; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
 
 /** caption height (top of the caption block, % of frame) per moment: lower where a shot shows important text */
-const LOW: [number, number][] = [[26.5, 31.4], [35.3, 40.4], [68.8, 74.5]];
+const LOW: [number, number][] = [[16.6, 17.7], [25.0, 27.0], [31.5, 35.8], [65.0, 70.6]];
 const capTop = (t: number) => (LOW.some(([a, b]) => t >= a && t < b) ? 82 : 76);
 
 const OUTLINE = `0 0 2px ${INK}, 0 0 2px ${INK}, 0 0 3px ${INK}`;
@@ -126,18 +126,18 @@ export const Captions: React.FC<{ t: number; mode?: CapMode }> = ({ t, mode = "a
 
 /** on-screen hook headline, first 4.5 s */
 export const HookTitle: React.FC<{ t: number }> = ({ t }) => {
-  if (t > 4.5) return null;
-  const a = (d: number) => easeOut((t - d) / 0.22), out = t > 4.25 ? Math.min(1, (t - 4.25) / 0.25) : 0;
+  if (t > 3.45) return null;
+  const a = (d: number) => easeOut((t - d) / 0.2), out = t > 3.25 ? Math.min(1, (t - 3.25) / 0.2) : 0;
   const st = (d: number, size: number, color: string): React.CSSProperties => ({
-    display: "inline-block", opacity: a(d) * (1 - out), transform: `translateY(${30 * (1 - a(d))}px) scale(${0.85 + 0.15 * a(d)})`,
+    display: "inline-block", opacity: a(d) * (1 - out), transform: `translateY(${24 * (1 - a(d))}px) scale(${0.85 + 0.15 * a(d)})`,
     fontFamily: SANS, fontWeight: 900, fontSize: size, color, letterSpacing: -1.5, WebkitTextStroke: `${Math.round(size / 13)}px ${INK}`, paintOrder: "stroke fill", textShadow: SHADOW,
   });
   return (
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", top: "5%" }}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.04 }}>
-        <span style={st(0.0, 64, "#ffffff")}>HE SOLD A WHOLE</span>
-        <span style={st(0.15, 110, "#ffd72e")}>COUNTRY</span>
-        <span style={st(3.55, 70, "#ff4a4a")}>THAT DIDN'T EXIST</span>
+        <span style={st(-0.2, 74, "#ffffff")}>HE SOLD A</span>
+        <span style={st(-0.1, 118, "#ffd72e")}>COUNTRY</span>
+        <span style={st(2.15, 78, "#ff4a4a")}>THAT NEVER EXISTED</span>
       </div>
     </AbsoluteFill>
   );
@@ -146,16 +146,17 @@ export const HookTitle: React.FC<{ t: number }> = ({ t }) => {
 // ---------------- banners (screen space, top safe zone) ----------------
 type Banner = { s: number; e: number; text: string; bg: string; fg?: string; sub?: string; y?: number };
 export const BANNERS: Banner[] = [
-  { s: 5.0, e: 6.5, text: "LONDON • 1822", bg: "#14213f" },
-  { s: 11.0, e: 14.0, text: "\"PRINCE OF POYAIS\"", bg: "#b3242f" },
-  { s: 14.05, e: 16.2, text: "WHAT HE PROMISED", bg: "#1f8f4e" },
-  { s: 28.0, e: 31.4, text: "£200,000 IN BONDS", bg: "#1f8f4e" },
-  { s: 47.5, e: 49.6, text: "2 MONTHS AT SEA", bg: "#1d3f8a" },
-  { s: 49.65, e: 51.25, text: "WHAT THEY FOUND", bg: "#d62f3a" },
-  { s: 60.4, e: 63.4, text: "FRANCE • 1825", bg: "#1d3f8a" },
-  { s: 65.5, e: 66.3, text: "NOT GUILTY", bg: "#1f8f4e" },
-  { s: 66.4, e: 68.8, text: "A HERO'S PENSION", bg: "#b3242f" },
-  { s: 76.4, e: 79.7, text: "WOULD YOU HAVE BELIEVED HIM?", sub: "YES • NO", bg: "#ffd72e", fg: INK, y: 8 },
+  { s: 3.5, e: 7.0, text: "£200,000", bg: "#1f8f4e" },
+  { s: 8.85, e: 10.9, text: "LONDON • 1822", bg: "#14213f" },
+  { s: 15.3, e: 16.6, text: "\"PRINCE OF POYAIS\"", bg: "#b3242f" },
+  { s: 17.7, e: 20.7, text: "WHAT HE PROMISED", bg: "#1f8f4e" },
+  { s: 25.0, e: 27.0, text: "£200,000 IN BONDS", bg: "#1f8f4e" },
+  { s: 42.4, e: 44.0, text: "2 MONTHS AT SEA", bg: "#1d3f8a" },
+  { s: 45.9, e: 47.35, text: "WHAT THEY FOUND", bg: "#d62f3a" },
+  { s: 57.1, e: 59.6, text: "FRANCE • 1825", bg: "#1d3f8a" },
+  { s: 61.75, e: 62.4, text: "NOT GUILTY", bg: "#1f8f4e" },
+  { s: 62.4, e: 65.0, text: "A HERO'S PENSION", bg: "#b3242f" },
+  { s: 72.5, e: 76.1, text: "WOULD YOU HAVE BELIEVED HIM?", sub: "YES • NO", bg: "#ffd72e", fg: INK, y: 8 },
 ];
 export const Banners: React.FC<{ t: number }> = ({ t }) => {
   const b = BANNERS.find((k) => t >= k.s && t < k.e);
