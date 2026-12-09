@@ -7,20 +7,34 @@ LUT = SC + 'g/v2.cube'
 LT = O + 'lt.png'
 OUT = sys.argv[1] if len(sys.argv) > 1 else O + 'Reel1_v2.mp4'
 
-# (video_src, v_in, audio_src, a_in, dur)
-segs = [('C9999', 1.70, 'C9999', 1.70, 6.25),    # hook: "This speaker cost me 1 crore..."
-        ('C0247', 24.50, 'C0247', 24.50, 5.35),  # "After trying hundreds..." (starts after the off-camera voice at 23.7)
-        ('C0240', 6.00, 'C0247', 29.85, 2.07),   # B-roll over "...finally we nailed it."
-        ('C0250', 2.30, 'C0250', 2.30, 12.05),   # specs + "And trust me..." in one take (no jump cut)
-        ('C0253', 14.72, 'C0253', 14.72, 5.78)]  # "And don't worry... trusense.in"
+# (video_src, v_in, audio_src, a_in, dur, zoom keyframes [(t, zoom)], vertical focus 0..1)
+# Zoom: smooth eased push-ins/punch-ins, cropped from the 4K source so there is no quality loss.
+segs = [('C9999', 1.70, 'C9999', 1.70, 6.25, [(0, 1.0), (1.90, 1.0), (2.30, 1.12), (6.25, 1.15)], 0.36),  # hook, punch-in on "1 crore"
+        ('C0247', 24.50, 'C0247', 24.50, 5.35, [(0, 1.0), (5.35, 1.07)], 0.36),     # "After trying hundreds..."
+        ('C0240', 6.00, 'C0247', 29.85, 2.07, [(0, 1.0), (2.07, 1.06)], 0.45),      # B-roll: "...finally we nailed it."
+        ('C0250', 2.30, 'C0250', 2.30, 4.80, [(0, 1.0), (4.80, 1.06)], 0.55),       # "This is Soundbox, 4-inch bass..."
+        ('C0665', 3.00, 'C0250', 7.10, 3.40, [(0, 1.04), (3.40, 1.12)], 0.50),      # B-roll: "80 watts, 10-hour battery"
+        ('C0250', 10.50, 'C0250', 10.50, 3.85, [(0, 1.0), (0.40, 1.0), (0.80, 1.10), (3.85, 1.12)], 0.45),  # "And trust me..."
+        ('C0253', 14.72, 'C0253', 14.72, 5.78, [(0, 1.0), (3.30, 1.03), (3.70, 1.10), (5.78, 1.12)], 0.36)]  # CTA, punch on "Go get yours"
+
+def zexpr(keys):
+    e = f"{keys[0][1]}"
+    for (t0, z0), (t1, z1) in zip(keys, keys[1:]):
+        if z1 == z0:
+            continue
+        u = f"clip((t-{t0})/{t1 - t0},0,1)"
+        e += f"+({z1 - z0:.4f})*({u})*({u})*(3-2*({u}))"
+    return e
+
 import os
-fc_parts = []
 segfiles = []
-for k, (vs, vi, as_, ai, d) in enumerate(segs):
-    vf = (f"scale=1080:1920:flags=lanczos:in_range=tv:out_range=pc:in_color_matrix=bt709,format=rgb48le,"
-          f"lut3d=file={LUT}:interp=tetrahedral,setsar=1,fps=50,"
+for k, (vs, vi, as_, ai, d, zk, fy) in enumerate(segs):
+    Z = zexpr(zk)
+    vf = (f"scale=w='trunc(1080*({Z})/2)*2':h='trunc(1920*({Z})/2)*2':eval=frame:flags=lanczos:"
+          f"in_range=tv:out_range=pc:in_color_matrix=bt709,format=rgb48le,"
+          f"lut3d=file={LUT}:interp=tetrahedral,crop=1080:1920:x='(iw-1080)/2':y='(ih-1920)*{fy}',setsar=1,fps=50,"
           f"scale=out_color_matrix=bt709:out_range=tv,format=yuv422p10le")
-    sf = O + f'seg{k}.mov'
+    sf = O + f'z{k}.mov'
     segfiles.append(sf)
     if os.environ.get('REUSE') and os.path.exists(sf) and str(k) not in os.environ.get('REDO', '').split(','):
         continue
@@ -29,13 +43,19 @@ for k, (vs, vi, as_, ai, d) in enumerate(segs):
                     '-vf', vf, '-af', f"afade=t=in:d=0.03,afade=t=out:st={d-0.04:.3f}:d=0.04",
                     '-c:v', 'prores_ks', '-profile:v', '3', '-c:a', 'pcm_s16le', sf], check=True)
     print('seg', k, 'done', flush=True)
+segs = [x[:5] for x in segs]
+SFX_CASH = 1.50    # 'cha' on "1", 'ching' on "crore"
+SFX_WHOOSH = 11.45 # into the first product B-roll
 n = len(segs)
 total = sum(s[4] for s in segs)
 fc = []
 for k in range(n):
     fc.append(f"[{k}:v][{k}:a]")
 fc = ["".join(fc) + f"concat=n={n}:v=1:a=1[vc][ac0]",
-      "[ac0]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[ac]",
+      "[ac0]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[vox]",
+      f"[{n+1}:a]aresample=48000,volume=0.35,adelay={int(SFX_CASH*1000)}|{int(SFX_CASH*1000)}[s1]",
+      f"[{n+2}:a]aresample=48000,volume=0.25,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s2]",
+      "[vox][s1][s2]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.89[ac]",
       f"[{n}:v]format=rgba,fade=t=in:st=0.5:d=0.4:alpha=1,fade=t=out:st=5.0:d=0.4:alpha=1[lt]",
       "[vc][lt]overlay=x=0:y='if(lt(t,0.5),24,if(lt(t,0.9),24*(1-(t-0.5)/0.4),0))':eval=frame:shortest=1:format=auto[vl]",
       f"[vl]format=yuv420p,ass={O}captions.ass:fontsdir=/usr/share/fonts/opentype/inter[vo]"]
@@ -74,7 +94,7 @@ ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920"
        "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
        "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,660,1",
-       "Style: Key,Inter Display,88,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,0,6,8,80,80,270,1", "",
+       "Style: Key,Inter Display,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,0,5,8,80,80,190,1", "",
        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 rows = []
 def seg_end(src, t):
@@ -93,10 +113,9 @@ for s, e, t, _ in rows:
     ass.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\fad(60,60)}}{t}")
 # on-screen text from the brief's "On-screen text" column, timed to the line it belongs to
 keys = [('C9999', 3.64, 7.85, '\u20b91 crore'),
-        ('C0250', 4.45, 10.60, '80W \u00b7 4\u2033 bass\\NTwin tweeters'),
-        ('C0253', 17.70, 20.45, '\u20b917,999')]
+        ('C0250', 4.45, 10.45, '80W \u00b7 4\u2033 bass\\NTwin tweeters')]
 for src, a, b, t in keys:
-    s0, e0 = tmap(src, a), min(tmap(src, b), seg_end(src, a) - 0.04)
+    s0, e0 = tmap(src, a), min(tmap(src, b), total)
     ass.append(f"Dialogue: 1,{ts(s0)},{ts(e0)},Key,,0,0,0,,"
                f"{{\\fad(180,180)\\fscx92\\fscy92\\t(0,220,\\fscx100\\fscy100)}}{t}")
 open(O + 'captions.ass', 'w').write("\n".join(ass) + "\n")
@@ -104,7 +123,7 @@ open(O + 'captions.ass', 'w').write("\n".join(ass) + "\n")
 cmd = ['ffmpeg', '-v', 'error', '-y']
 for sf in segfiles:
     cmd += ['-i', sf]
-cmd += ['-loop', '1', '-framerate', '50', '-i', LT]
+cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/chaching.wav', '-i', SC + 'sfx/whoosh.wav']
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
