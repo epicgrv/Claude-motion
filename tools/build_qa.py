@@ -14,7 +14,7 @@ WORDS = json.load(open(SC + 'drv/wav/r2w/words.json'))
 # (video_src, v_in, audio_src, a_in, dur, zoom keys [(t, z)], vertical focus, horizontal centre for 16:9 sources)
 segs = [
     # Q1 (asked in the C0264 take, answered best in C0267)
-    ('C0264', 2.55, 'C0264', 2.55, 4.65, [(0, 1.0), (4.65, 1.04)], 0.30, 0.50),
+    ('C0264', 4.50, 'C0264', 4.50, 2.70, [(0, 1.0), (2.70, 1.04)], 0.30, 0.50),  # starts after the crew's "and action"
     ('C0267', 5.75, 'C0267', 5.75, 5.85, [(0, 1.06), (5.85, 1.10)], 0.30, 0.52),
     ('C0642', 2.00, 'C0267', 11.60, 4.00, [(0, 1.0), (4.00, 1.08)], 0.50, None),     # "80 watts ... 160 watts"
     ('C0267', 15.85, 'C0267', 15.85, 12.10, [(0, 1.0), (9.10, 1.03), (9.50, 1.12), (12.10, 1.14)], 0.30, 0.52),
@@ -64,7 +64,7 @@ def ts(x):
     return f"{h}:{m:02d}:{s:05.2f}"
 
 # --- captions, built from word timings, split into short lines ---
-QS = [(0.0, 4.65, 'Do I need to buy two to get\\Nthe full experience?'),
+QS = [(0.0, 2.70, 'Do I need to buy two to get\\Nthe full experience?'),
       (tmap('C0264', 81.85), tmap('C0264', 85.30), 'Is this a good Christmas gift?'),
       (tmap('C0267', 52.35), tmap('C0267', 54.35), 'What happens if I drop it\\Non my foot?')]
 FIX = {'.3,': '5.3,', '-connections': 'multi-connections', 'boot.': 'do.', 'TrueSense': 'TruSense'}

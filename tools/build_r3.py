@@ -13,8 +13,10 @@ WORDS = json.load(open(SC + 'drv/wav/r3w/words.json'))
 
 # (video_src, v_in, audio_src, a_in, dur, zoom keys [(t, z)], vertical focus, horizontal centre for 16:9 sources)
 segs = [
-    # HOOK: "I have seen tons of brands ... That is not something TruSense stands for."
-    ('C0256', 11.60, 'C0256', 11.60, 14.04, [(0, 1.0), (11.30, 1.04), (11.80, 1.13), (14.04, 1.15)], 0.25, None),
+    # HOOK (tightened): "I have seen tons of brands come into the market and just try to be a cheap product."
+    ('C0256', 11.60, 'C0256', 11.60, 6.44, [(0, 1.0), (6.44, 1.04)], 0.25, None),
+    # "That is not something that TruSense stands for."  (jump cut hidden by the punch-in)
+    ('C0256', 23.00, 'C0256', 23.00, 2.64, [(0, 1.13), (2.64, 1.15)], 0.25, None),
     # "the three things that were non-negotiables for me were the quality of the components,"
     ('C0256', 2.62, 'C0256', 2.62, 4.68, [(0, 1.0), (4.68, 1.05)], 0.25, None),
     # B-roll knobs: "the battery life and of course, the quality of the sound."
@@ -138,6 +140,8 @@ for k, (vs, vi, as_, ai, d, zk, fy, cx) in enumerate(FULL):
     if vs == as_:
         starts = [r[0] - off for r in rows if off - 0.01 <= r[0] < off + d]
         zk, phase = AZ.auto_keys(d, starts, LEVELS, phase=phase)
+        if k == 0:  # open on a tight close-up and ease out to the full frame
+            zk = [(0.0, 1.9), (1.2, 1.0)] + [kz for kz in zk[1:] if kz[0] > 1.25]
     off += d
     vf = AZ.make_vf(zk, fy, cx, LUT)
     sf = segfiles[k]
@@ -169,7 +173,7 @@ for s0, e0, t in keys:
 open(O + 'captions.ass', 'w').write("\n".join(ass) + "\n")
 
 LT_IN = 0.35                    # lower third on his first shot
-SFX_WHOOSH = sum(x[4] for x in segs[:5]) - 0.15  # into the "time machine" B-roll
+SFX_WHOOSH = sum(x[4] for x in segs[:6]) - 0.15  # into the "time machine" B-roll
 fc = ["".join(f"[{k}:v][{k}:a]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac0]",
       "[ac0]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[vox]",
       f"[{n+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.25,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s1]",
