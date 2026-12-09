@@ -9,7 +9,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else O + 'Reel1_v2.mp4'
 
 # (video_src, v_in, audio_src, a_in, dur)
 segs = [('C9999', 1.70, 'C9999', 1.70, 6.25),    # hook: "This speaker cost me 1 crore..."
-        ('C0247', 23.35, 'C0247', 23.35, 6.50),  # "After trying hundreds of prototypes..."
+        ('C0247', 24.50, 'C0247', 24.50, 5.35),  # "After trying hundreds..." (starts after the off-camera voice at 23.7)
         ('C0240', 6.00, 'C0247', 29.85, 2.07),   # B-roll over "...finally we nailed it."
         ('C0250', 2.30, 'C0250', 2.30, 12.05),   # specs + "And trust me..." in one take (no jump cut)
         ('C0253', 14.72, 'C0253', 14.72, 5.78)]  # "And don't worry... trusense.in"
@@ -22,7 +22,7 @@ for k, (vs, vi, as_, ai, d) in enumerate(segs):
           f"scale=out_color_matrix=bt709:out_range=tv,format=yuv422p10le")
     sf = O + f'seg{k}.mov'
     segfiles.append(sf)
-    if os.environ.get('REUSE') and os.path.exists(sf):
+    if os.environ.get('REUSE') and os.path.exists(sf) and str(k) not in os.environ.get('REDO', '').split(','):
         continue
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads', '4', '-ss', f'{vi:.3f}', '-i', D + vs + '.MP4',
                     '-ss', f'{ai:.3f}', '-i', D + as_ + '.MP4', '-t', f'{d:.3f}', '-map', '0:v:0', '-map', '1:a:0',
@@ -44,7 +44,7 @@ caps = [('C9999', 1.86, 3.40, 'This speaker cost me'),
         ('C9999', 3.40, 4.92, '1 crore to develop'),
         ('C9999', 4.92, 6.56, 'and 30 different factories'),
         ('C9999', 6.56, 7.80, 'later, here we are.'),
-        ('C0247', 23.54, 25.86, 'After trying hundreds'),
+        ('C0247', 24.62, 25.86, 'After trying hundreds'),
         ('C0247', 25.86, 27.30, 'of different prototypes,'),
         ('C0247', 27.62, 29.50, 'different shapes, different sizes,'),
         ('C0247', 29.92, 31.85, 'finally we nailed it.'),
