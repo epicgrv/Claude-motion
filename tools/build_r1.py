@@ -73,7 +73,8 @@ def ts(x):
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
        "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-       "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,660,1", "",
+       "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,660,1",
+       "Style: Key,Inter Display,88,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,0,6,8,80,80,270,1", "",
        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 rows = []
 def seg_end(src, t):
@@ -90,6 +91,14 @@ for i in range(len(rows) - 1):
         rows[i][1] = rows[i + 1][0]
 for s, e, t, _ in rows:
     ass.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\fad(60,60)}}{t}")
+# on-screen text from the brief's "On-screen text" column, timed to the line it belongs to
+keys = [('C9999', 3.64, 7.85, '\u20b91 crore'),
+        ('C0250', 4.45, 10.60, '80W \u00b7 4\u2033 bass\\NTwin tweeters'),
+        ('C0253', 17.70, 20.45, '\u20b917,999')]
+for src, a, b, t in keys:
+    s0, e0 = tmap(src, a), min(tmap(src, b), seg_end(src, a) - 0.04)
+    ass.append(f"Dialogue: 1,{ts(s0)},{ts(e0)},Key,,0,0,0,,"
+               f"{{\\fad(180,180)\\fscx92\\fscy92\\t(0,220,\\fscx100\\fscy100)}}{t}")
 open(O + 'captions.ass', 'w').write("\n".join(ass) + "\n")
 
 cmd = ['ffmpeg', '-v', 'error', '-y']
