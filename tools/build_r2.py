@@ -147,10 +147,7 @@ ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920"
 for s, e, t in rows:
     ass.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\fad(60,60)}}{t}")
 # brief's on-screen text column
-keys = [(0.30, 3.6, 'Why so expensive?'),
-        (tmap('C0264', 182.55), tmap('C0264', 184.05), '160W'),
-        (tmap('C0258', 23.40), tmap('C0258', 26.40), '2 wireless mics included'),
-        (tmap('C0264', 158.00), tmap('C0264', 165.95), 'Built to last,\\Nnot to be cheap')]
+keys = []  # client: no top captions
 for s0, e0, t in keys:
     ass.append(f"Dialogue: 1,{ts(s0)},{ts(e0)},Key,,0,0,0,,"
                f"{{\\fad(180,180)\\fscx92\\fscy92\\t(0,220,\\fscx100\\fscy100)}}{t}")
@@ -169,6 +166,16 @@ cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y']
 for sf in segfiles:
     cmd += ['-i', sf]
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/whoosh.wav']
+import broll as BR
+BROLL = [(12.75, 15.20, 'C0588', 6.0, 0.5, 1.0, 1.06),  # "So with 80 watts" (Soundbox)
+         (9.00, 11.57, 'C0587', 6.0, 0.5, 1.0, 1.06),    # "local brand ... connotation"
+         (15.20, 16.90, 'C0648', 0.8, 0.5, 1.0, 1.06),   # "160 watts" (Soundbox Pro)
+         (21.81, 24.73, 'C0645', 3.0, 0.5, 1.0, 1.06),  # "with our Soundbox Pro, one step further"
+         (24.73, 28.00, 'C0578', 0.5, 0.5, 1.0, 1.05),   # "adding mics that come free with this"
+         (36.70, 39.48, 'C0674', 1.5, 0.5, 1.0, 1.06),   # "build a world class"
+         (39.48, 42.18, 'C0584', 4.0, 0.5, 1.02, 1.08),  # "product and then whatever"
+         (46.00, 49.62, 'C1216', 0.1, 0.45, 1.0, 1.05)]  # "to build something ... the aim to"
+fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',

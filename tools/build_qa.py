@@ -156,8 +156,7 @@ for s, e, t in rows:
     ass.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\fad(60,60)}}{t}")
 # brief's on-screen text column
 keys = [(q0 + 0.05, q1 + 1.2, t) for q0, q1, t in QS]
-keys += [(tmap('C0267', 11.70), tmap('C0267', 15.55), 'Soundbox 80W\\NSoundbox Pro 160W'),
-         (tmap('C0267', 58.70), tmap('C0267', 63.35), 'Soundbox 2.5 kg\\NSoundbox Pro ~5 kg')]
+# spec supers removed (client: show each product on screen instead)
 for s0, e0, t in keys:
     ass.append(f"Dialogue: 1,{ts(s0)},{ts(e0)},Key,,0,0,0,,"
                f"{{\\fad(180,180)\\fscx92\\fscy92\\t(0,220,\\fscx100\\fscy100)}}{t}")
@@ -181,6 +180,19 @@ for sf in segfiles:
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/whoosh.wav']
 for _ in QS:
     cmd += ['-i', SC + 'sfx/pop.wav']
+import broll as BR
+BROLL = [(tmap('C0267', 11.60), tmap('C0267', 13.40), 'C0586', 6.0, 0.5, 1.0, 1.06),   # "Soundbox is 80 watts"
+         (tmap('C0267', 13.40), tmap('C0267', 15.60), 'C0648', 0.5, 0.5, 1.0, 1.06),   # "Soundbox Pro is 160 watts"
+         (tmap('C0267', 19.10), tmap('C0267', 21.40), 'C0567', 2.0, 0.5, 1.0, 1.05),   # "two together ... an L and an R"
+         # gift section
+         (tmap('C0264', 91.90), tmap('C0264', 94.20), 'C0325', 14.0, 0.45, 1.0, 1.05), # "love it, use it, enjoy it"
+         (tmap('C0264', 94.20), tmap('C0264', 96.30), 'C0310', 1.0, 0.4, 1.0, 1.05),   # "for the rest of the few years"
+         (tmap('C0264', 96.30), tmap('C0264', 97.60), 'C1216', 0.5, 0.45, 1.0, 1.05),  # "thank you every single day"
+         (tmap('C0264', 97.60), tmap('C0264', 98.70), 'C0584', 4.0, 0.5, 1.02, 1.07),  # "they enjoy it?"
+         # drop it on my foot
+         (tmap('C0267', 58.60), tmap('C0267', 60.95), 'C0317', 2.0, 0.4, 1.0, 1.05),   # "the Soundbox is just 2.5 kilos"
+         (tmap('C0267', 60.95), tmap('C0267', 63.40), 'C0674', 1.0, 0.5, 1.0, 1.06)]   # "the Soundbox Pro is about 5 kilos"
+fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',

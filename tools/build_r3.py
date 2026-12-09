@@ -13,12 +13,12 @@ WORDS = json.load(open(SC + 'drv/wav/r3w/words.json'))
 
 # (video_src, v_in, audio_src, a_in, dur, zoom keys [(t, z)], vertical focus, horizontal centre for 16:9 sources)
 segs = [
+    # HOOK: "I have seen tons of brands ... That is not something TruSense stands for."
+    ('C0256', 11.60, 'C0256', 11.60, 14.04, [(0, 1.0), (11.30, 1.04), (11.80, 1.13), (14.04, 1.15)], 0.25, None),
     # "the three things that were non-negotiables for me were the quality of the components,"
     ('C0256', 2.62, 'C0256', 2.62, 4.68, [(0, 1.0), (4.68, 1.05)], 0.25, None),
     # B-roll knobs: "the battery life and of course, the quality of the sound."
     ('C0677', 1.00, 'C0256', 7.30, 3.72, [(0, 1.0), (3.72, 1.08)], 0.50, None),
-    # "I have seen tons of brands ... That is not something TruSense stands for." (punch on the last line)
-    ('C0256', 11.60, 'C0256', 11.60, 14.04, [(0, 1.0), (11.30, 1.04), (11.80, 1.13), (14.04, 1.15)], 0.25, None),
     # "We believe in making world-class products ... with Soundbox as well."
     ('C0257', 27.80, 'C0257', 27.80, 12.60, [(0, 1.0), (12.60, 1.07)], 0.25, None),
     # "Good sound is meant to transport you, is meant to create an emotional journey for you"
@@ -162,10 +162,7 @@ T0 = tmap('C0256', 2.86)
 ITEMS = [(tmap('C0256', 5.98), '1. Quality components'), (tmap('C0256', 7.58), '2. Battery life'),
          (tmap('C0256', 10.12), '3. Sound')]
 LIST_END = tmap('C0256', 10.98) + 0.2
-keys = [(T0, ITEMS[0][0] - 0.05, '3 Non-Negotiables')]
-for i, (t0, txt) in enumerate(ITEMS):
-    keys.append((t0, LIST_END, f"{{\\an8\\pos(540,{150 + 82 * i})\\fs58}}" + txt))
-keys.append((tmap('C0257', 28.74), tmap('C0257', 31.2), 'World-class'))
+keys = []  # client: no top captions
 for s0, e0, t in keys:
     ass.append(f"Dialogue: 1,{ts(s0)},{ts(e0)},Key,,0,0,0,,"
                f"{{\\fad(180,180)\\fscx92\\fscy92\\t(0,220,\\fscx100\\fscy100)}}{t}")
@@ -189,6 +186,15 @@ for sf in segfiles:
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/whoosh.wav']
 for _ in ITEMS:
     cmd += ['-i', SC + 'sfx/pop.wav']
+import broll as BR
+I1, I2, I3 = (t for t, _ in ITEMS)
+BROLL = [(I1, I2, 'C0301', 0.5, 0.5, 1.0, 1.06),                                   # 1. quality of the components
+         (I2, I3, 'C0304', 0.5, 0.5, 1.0, 1.06),                                   # 2. battery life
+         (I3, tmap('C0256', 11.02), 'C0325', 14.0, 0.45, 1.0, 1.05),               # 3. quality of the sound
+         (tmap('C0257', 37.40), tmap('C0257', 40.40), 'C0589', 3.0, 0.5, 1.0, 1.06),   # "...with Soundbox as well"
+         (tmap('C0257', 43.60), tmap('C0257', 46.40), 'C1231', 0.0, 0.45, 1.0, 1.04),  # "emotional journey for you"
+         (tmap('C0257', 46.40), tmap('C0257', 49.00), 'C1216', 0.6, 0.45, 1.0, 1.05)]  # "transport you to a time and a place"
+fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',

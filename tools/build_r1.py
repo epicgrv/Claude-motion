@@ -122,8 +122,7 @@ AZ.render_all(jobs, workers=2)
 for s, e, t, _ in rows:
     ass.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\fad(60,60)}}{t}")
 # on-screen text from the brief's "On-screen text" column, timed to the line it belongs to
-keys = [('C9999', 3.64, 7.85, '\u20b91 crore'),
-        ('C0250', 4.45, 10.45, '80W \u00b7 4\u2033 bass\\NTwin tweeters')]
+keys = []  # client: no supers
 for src, a, b, t in keys:
     s0, e0 = tmap(src, a), min(tmap(src, b), total)
     ass.append(f"Dialogue: 1,{ts(s0)},{ts(e0)},Key,,0,0,0,,"
@@ -134,6 +133,17 @@ cmd = ['ffmpeg', '-v', 'error', '-y']
 for sf in segfiles:
     cmd += ['-i', sf]
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/chaching.wav', '-i', SC + 'sfx/whoosh.wav']
+import broll as BR
+# Cutaways: product shots as soon as he starts on the product and its benefits.
+BROLL = [(9.37, 10.33, 'C0657', 1.0, 0.5, 1.02, 1.08),    # "different shapes,"
+         (10.33, 11.50, 'C0590', 8.0, 0.5, 1.0, 1.06),    # "different sizes"
+         (15.75, 17.00, 'C0586', 6.0, 0.5, 1.0, 1.06),    # "4-inch bass driver"
+         (17.00, 18.45, 'C0589', 4.0, 0.5, 1.02, 1.08),   # "and two tweeters"
+         (18.45, 20.07, 'C0301', 0.6, 0.5, 1.0, 1.06),    # "It delivers 80 watts"
+         (20.07, 21.95, 'C0304', 0.4, 0.5, 1.0, 1.06),    # "10-hour battery life"
+         (24.15, 25.80, 'C0325', 14.0, 0.45, 1.0, 1.05),  # "you'll feel every bit of it"
+         (27.30, 29.10, 'C0310', 1.5, 0.4, 1.0, 1.05)]    # "you don't need to spend 1 crore to get this"
+fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
