@@ -18,13 +18,13 @@ segs = [
     # Features over B-roll
     ('C0636', 22.00, 'C0264', 179.95, 4.15, [(0, 1.0), (4.15, 1.08)], 0.50, None),   # "80 watts, 160 watts"
     ('C0579', 37.50, 'C0264', 184.10, 3.35, [(0, 1.0), (3.35, 1.06)], 0.40, None),   # "free mics for karaoke"
-    ('C0573', 8.00, 'C0264', 187.45, 1.20, [(0, 1.04), (1.20, 1.10)], 0.50, None),   # "Bluetooth 5.3"
+    ('C0573', 8.00, 'C0264', 187.45, 1.45, [(0, 1.04), (1.45, 1.10)], 0.50, None),   # "Bluetooth 5.3"
     # Soundbox Pro + free mics
     ('C0258', 20.15, 'C0258', 20.15, 6.30, [(0, 1.0), (6.30, 1.08)], 0.30, None),    # "with our Soundbox Pro ... mics free"
     ('C0577', 21.00, 'C0258', 26.45, 5.55, [(0, 1.0), (5.55, 1.06)], 0.40, None),    # "...you can also sing along"
     # Founder close
     ('C0264', 145.55, 'C0264', 145.55, 20.50, [(0, 1.0), (11.8, 1.04), (12.3, 1.13), (20.50, 1.16)], 0.30, 0.50),
-    ('C0264', 169.10, 'C0264', 169.10, 2.35, [(0, 1.22), (2.35, 1.24)], 0.28, 0.50),  # punch: "not the vision for this company"
+    ('C0264', 169.10, 'C0264', 169.10, 2.75, [(0, 1.22), (2.75, 1.24)], 0.28, 0.50),  # punch: "not the vision for this company"
 ]
 
 def zexpr(keys):
@@ -85,10 +85,12 @@ words = []
 for src in ('C0264', 'C0258'):
     for w, a, b in WORDS[src]:
         o = tmap(src, a)
-        if o is None or tmap(src, b) is None:
+        if o is None:
             continue
-        w = w.strip()
-        words.append([o, tmap(src, b), w])
+        e = tmap(src, b)
+        if e is None:  # word runs past the cut: keep it, end at the cut
+            e = seg_end_out(o) - 0.04
+        words.append([o, e, w.strip()])
 words.sort()
 # merge whisper's split tokens ("5" ".3," / "multi" "-connections")
 merged = []
@@ -99,21 +101,34 @@ for w in words:
         merged.append(w)
 for w in merged:
     w[2] = {'boot.': 'do.', 'TrueSense': 'TruSense', 'brand?': 'brand?'}.get(w[2], w[2])
+# group words into caption lines: break after punctuation or at ~30 chars, never across a cut,
+# and fold one/two-word leftovers into the previous line
 lines, cur = [], []
+def width(L): return len(' '.join(x[2] for x in L))
 for w in merged:
-    if cur and (len(' '.join(x[2] for x in cur + [w])) > 30 or w[0] - cur[-1][1] > 0.6
+    if cur and (width(cur + [w]) > 32 or w[0] - cur[-1][1] > 0.6
                 or seg_end_out(cur[0][0]) != seg_end_out(w[0])):
         lines.append(cur); cur = []
     cur.append(w)
-    if w[2][-1] in '.?,' and len(' '.join(x[2] for x in cur)) > 14:
+    if w[2][-1] in '.?,' and width(cur) > 12:
         lines.append(cur); cur = []
 if cur:
     lines.append(cur)
-rows = []
+fixed = []
 for L in lines:
+    if fixed and width(L) <= 10 and seg_end_out(fixed[-1][0][0]) == seg_end_out(L[0][0]) \
+            and width(fixed[-1] + L) <= 40 and L[0][0] - fixed[-1][-1][1] < 0.6:
+        fixed[-1] = fixed[-1] + L
+    else:
+        fixed.append(L)
+rows = []
+prev = '.'
+for L in fixed:
     s, e = L[0][0], min(L[-1][1] + 0.15, seg_end_out(L[0][0]) - 0.04)
     txt = ' '.join(x[2] for x in L)
-    txt = txt[0].upper() + txt[1:]
+    if prev[-1] in '.?':
+        txt = txt[0].upper() + txt[1:]
+    prev = txt
     rows.append([s, e, txt])
 for i in range(len(rows) - 1):
     if rows[i + 1][0] - rows[i][1] < 0.35 and seg_end_out(rows[i][0]) == seg_end_out(rows[i + 1][0]):
@@ -123,7 +138,7 @@ ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920"
        "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
        "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,660,1",
-       "Style: Key,Inter Display,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,0,5,8,80,80,190,1", "",
+       "Style: Key,Inter Display,66,&H00FFFFFF,&H00FFFFFF,&H60000000,&H50000000,-1,0,0,0,100,100,0,0,1,1.6,4,8,80,80,190,1", "",
        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 for s, e, t in rows:
     ass.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\fad(60,60)}}{t}")
