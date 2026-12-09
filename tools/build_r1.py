@@ -12,10 +12,12 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else O + 'Reel1_v2.mp4'
 segs = [('C9999', 1.70, 'C9999', 1.70, 6.25, [(0, 1.0), (1.90, 1.0), (2.30, 1.12), (6.25, 1.15)], 0.36),  # hook, punch-in on "1 crore"
         ('C0247', 24.50, 'C0247', 24.50, 5.35, [(0, 1.0), (5.35, 1.07)], 0.36),     # "After trying hundreds..."
         ('C0240', 6.00, 'C0247', 29.85, 2.07, [(0, 1.0), (2.07, 1.06)], 0.45),      # B-roll: "...finally we nailed it."
-        ('C0250', 2.30, 'C0250', 2.30, 4.80, [(0, 1.0), (4.80, 1.06)], 0.55),       # "This is Soundbox, 4-inch bass..."
+        ('C0250', 2.30, 'C0250', 2.30, 4.80, [(0, 1.0), (4.80, 1.06)], 0.16),       # "This is Soundbox, 4-inch bass..."
         ('C0665', 3.00, 'C0250', 7.10, 3.40, [(0, 1.04), (3.40, 1.12)], 0.50),      # B-roll: "80 watts, 10-hour battery"
-        ('C0250', 10.50, 'C0250', 10.50, 3.85, [(0, 1.0), (0.40, 1.0), (0.80, 1.10), (3.85, 1.12)], 0.45),  # "And trust me..."
+        ('C0250', 10.50, 'C0250', 10.50, 3.85, [(0, 1.0), (0.40, 1.0), (0.80, 1.10), (3.85, 1.12)], 0.16),  # "And trust me..."
         ('C0253', 14.72, 'C0253', 14.72, 5.78, [(0, 1.0), (3.30, 1.03), (3.70, 1.10), (5.78, 1.12)], 0.36)]  # CTA, punch on "Go get yours"
+
+segs = [s + (None,) for s in segs]  # no 16:9 crop in this reel
 
 def zexpr(keys):
     e = f"{keys[0][1]}"
@@ -27,22 +29,8 @@ def zexpr(keys):
     return e
 
 import os
-segfiles = []
-for k, (vs, vi, as_, ai, d, zk, fy) in enumerate(segs):
-    Z = zexpr(zk)
-    vf = (f"scale=w='trunc(1080*({Z})/2)*2':h='trunc(1920*({Z})/2)*2':eval=frame:flags=lanczos:"
-          f"in_range=tv:out_range=pc:in_color_matrix=bt709,format=rgb48le,"
-          f"lut3d=file={LUT}:interp=tetrahedral,crop=1080:1920:x='(iw-1080)/2':y='(ih-1920)*{fy}',setsar=1,fps=50,"
-          f"scale=out_color_matrix=bt709:out_range=tv,format=yuv422p10le")
-    sf = O + f'z{k}.mov'
-    segfiles.append(sf)
-    if os.environ.get('REUSE') and os.path.exists(sf) and str(k) not in os.environ.get('REDO', '').split(','):
-        continue
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads', '4', '-ss', f'{vi:.3f}', '-i', D + vs + '.MP4',
-                    '-ss', f'{ai:.3f}', '-i', D + as_ + '.MP4', '-t', f'{d:.3f}', '-map', '0:v:0', '-map', '1:a:0',
-                    '-vf', vf, '-af', f"afade=t=in:d=0.03,afade=t=out:st={d-0.04:.3f}:d=0.04",
-                    '-c:v', 'prores_ks', '-profile:v', '3', '-c:a', 'pcm_s16le', sf], check=True)
-    print('seg', k, 'done', flush=True)
+FULL = list(segs)
+segfiles = [O + f'z{k}.mov' for k in range(len(segs))]
 segs = [x[:5] for x in segs]
 SFX_CASH = 1.50    # 'cha' on "1", 'ching' on "crore"
 SFX_WHOOSH = 11.45 # into the first product B-roll
@@ -90,6 +78,8 @@ def ts(x):
     h = int(x // 3600); m = int(x % 3600 // 60); s = x % 60
     return f"{h}:{m:02d}:{s:05.2f}"
 
+
+
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
        "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
@@ -109,6 +99,26 @@ for i in range(len(rows) - 1):
     same_shot = seg_end(rows[i][3], caps[i][1]) == seg_end(rows[i + 1][3], caps[i + 1][1])
     if same_shot and rows[i + 1][0] - rows[i][1] < 0.35:
         rows[i][1] = rows[i + 1][0]
+# --- render: phrase-timed punch zooms on talking shots (reference style), B-roll keeps its slow push ---
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import autozoom as AZ
+LEVELS = [1.0, 1.22, 1.08, 1.26]
+jobs, phase, off = [], 0, 0.0
+for k, (vs, vi, as_, ai, d, zk, fy, cx) in enumerate(FULL):
+    if vs == as_:
+        starts = [r[0] - off for r in rows if off - 0.01 <= r[0] < off + d]
+        zk, phase = AZ.auto_keys(d, starts, LEVELS, phase=phase)
+    off += d
+    vf = AZ.make_vf(zk, fy, cx, LUT)
+    sf = segfiles[k]
+    if os.environ.get('REUSE') and os.path.exists(sf) and str(k) not in os.environ.get('REDO', '').split(','):
+        continue
+    jobs.append((sf, ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-threads', '2', '-ss', f'{vi:.3f}', '-i', D + vs + '.MP4',
+                 '-ss', f'{ai:.3f}', '-i', D + as_ + '.MP4', '-t', f'{d:.3f}', '-map', '0:v:0', '-map', '1:a:0',
+                 '-vf', vf, '-af', f"pan=mono|c0=c0,afade=t=in:d=0.03,afade=t=out:st={d-0.04:.3f}:d=0.04",
+                 '-c:v', 'prores_ks', '-profile:v', '3', '-c:a', 'pcm_s16le', sf]))
+AZ.render_all(jobs, workers=2)
+
 for s, e, t, _ in rows:
     ass.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\fad(60,60)}}{t}")
 # on-screen text from the brief's "On-screen text" column, timed to the line it belongs to
@@ -125,7 +135,7 @@ for sf in segfiles:
     cmd += ['-i', sf]
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/chaching.wav', '-i', SC + 'sfx/whoosh.wav']
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
-        '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
         '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', OUT]
 print("total", round(total, 2))

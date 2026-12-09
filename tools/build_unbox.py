@@ -63,10 +63,16 @@ ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920"
        f"Dialogue: 0,{ts(L0)},{ts(L1)},Cap,,0,0,0,,{{\\fad(60,60)}}Let's unbox this beauty."]
 reveal = sum(d for _, d in files[:5])
 ass.append(f"Dialogue: 1,{ts(reveal + 0.5)},{ts(reveal + files[5][1] - 0.1)},Key,,0,0,0,,"
-           f"{{\\fad(180,180)\\fscx92\\fscy92\\t(0,220,\\fscx100\\fscy100)}}Soundbox")
+           f"{{\\fad(180,180)\\fs84\\fscx92\\fscy92\\t(0,220,\\fscx100\\fscy100)}}Soundbox")
 open(O + 'captions.ass', 'w').write("\n".join(ass) + "\n")
 
 n = len(files)
+cut = [sum(d for _, d in files[:k]) for k in range(n + 1)]
+SFX = [(cut[5] - 0.18, 'whoosh.wav', 0.30),      # into the reveal
+       (reveal + 0.5, 'pop.wav', 0.50),          # "Soundbox" title
+       (cut[7] + 0.35, 'pop.wav', 0.30),         # knob turn
+       (cut[9] + 0.6, 'pop.wav', 0.35),          # Bluetooth tap
+       (cut[10] - 0.15, 'whoosh.wav', 0.25)]     # out to Rahul's celebration
 LT_IN = 0.35
 fc = ["".join(f"[{k}:v][{k}:a]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac0]",
       # keep only Rahul's line from the camera audio
@@ -75,7 +81,10 @@ fc = ["".join(f"[{k}:v][{k}:a]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vc][
       f"[{n+1}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{total:.3f},"
       f"volume='if(between(t,{L0 - 0.2:.2f},{L1 + 0.1:.2f}),0.35,1)':eval=frame,"
       f"afade=t=out:st={total - 1.6:.3f}:d=1.6[mus]",
-      "[vox][mus]amix=inputs=2:duration=longest:normalize=0[mx]",
+      *[f"[{n+2+i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={v},adelay={int(t*1000)}|{int(t*1000)}[x{i}]"
+        for i, (t, f, v) in enumerate(SFX)],
+      "[vox][mus]" + "".join(f"[x{i}]" for i in range(len(SFX))) +
+      f"amix=inputs={2 + len(SFX)}:duration=longest:normalize=0[mx]",
       "[mx]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[ac]",
       f"[{n}:v]format=rgba,fade=t=in:st={LT_IN:.2f}:d=0.4:alpha=1,fade=t=out:st={LT_IN+3.0:.2f}:d=0.4:alpha=1[lt]",
       f"[vc][lt]overlay=x=0:y='if(lt(t,{LT_IN:.2f}),24,if(lt(t,{LT_IN+0.4:.2f}),24*(1-(t-{LT_IN:.2f})/0.4),0))':eval=frame:shortest=1:format=auto[vl]",
@@ -84,8 +93,10 @@ cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y']
 for sf, _ in files:
     cmd += ['-i', sf]
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', MUSIC]
+for t, f, v in SFX:
+    cmd += ['-i', SC + 'sfx/' + f]
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
-        '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
         '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', OUT]
 print('total', round(total, 2))

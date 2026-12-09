@@ -36,25 +36,8 @@ def zexpr(keys):
         e += f"+({z1 - z0:.4f})*({u})*({u})*(3-2*({u}))"
     return e
 
-segfiles = []
-for k, (vs, vi, as_, ai, d, zk, fy, cx) in enumerate(segs):
-    Z = zexpr(zk)
-    pre = ''
-    if cx is not None:  # 16:9 source: take a 9:16 window around Rahul first (1215x2160 from 4K)
-        pre = f"crop=1216:2160:x='min(max(iw*{cx}-608,0),iw-1216)':y=0,"
-    vf = (pre + f"scale=w='trunc(1080*({Z})/2)*2':h='trunc(1920*({Z})/2)*2':eval=frame:flags=lanczos:"
-          f"in_range=tv:out_range=pc:in_color_matrix=bt709,format=rgb48le,"
-          f"lut3d=file={LUT}:interp=tetrahedral,crop=1080:1920:x='(iw-1080)/2':y='(ih-1920)*{fy}',setsar=1,fps=50,"
-          f"scale=out_color_matrix=bt709:out_range=tv,format=yuv422p10le")
-    sf = O + f'z{k}.mov'
-    segfiles.append(sf)
-    if os.environ.get('REUSE') and os.path.exists(sf) and str(k) not in os.environ.get('REDO', '').split(','):
-        continue
-    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-threads', '4', '-ss', f'{vi:.3f}', '-i', D + vs + '.MP4',
-                    '-ss', f'{ai:.3f}', '-i', D + as_ + '.MP4', '-t', f'{d:.3f}', '-map', '0:v:0', '-map', '1:a:0',
-                    '-vf', vf, '-af', f"pan=mono|c0=c0,afade=t=in:d=0.03,afade=t=out:st={d-0.04:.3f}:d=0.04",
-                    '-c:v', 'prores_ks', '-profile:v', '3', '-c:a', 'pcm_s16le', sf], check=True)
-    print('seg', k, 'done', flush=True)
+FULL = list(segs)
+segfiles = [O + f'z{k}.mov' for k in range(len(segs))]
 segs = [x[:5] for x in segs]
 n = len(segs)
 total = sum(s[4] for s in segs)
@@ -134,6 +117,27 @@ for i in range(len(rows) - 1):
     if rows[i + 1][0] - rows[i][1] < 0.35 and seg_end_out(rows[i][0]) == seg_end_out(rows[i + 1][0]):
         rows[i][1] = rows[i + 1][0]
 
+
+# --- render: phrase-timed punch zooms on talking shots (reference style), B-roll keeps its slow push ---
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import autozoom as AZ
+LEVELS = [1.0, 1.16, 1.06, 1.2]
+jobs, phase, off = [], 0, 0.0
+for k, (vs, vi, as_, ai, d, zk, fy, cx) in enumerate(FULL):
+    if vs == as_:
+        starts = [r[0] - off for r in rows if off - 0.01 <= r[0] < off + d]
+        zk, phase = AZ.auto_keys(d, starts, LEVELS, phase=phase)
+    off += d
+    vf = AZ.make_vf(zk, fy, cx, LUT)
+    sf = segfiles[k]
+    if os.environ.get('REUSE') and os.path.exists(sf) and str(k) not in os.environ.get('REDO', '').split(','):
+        continue
+    jobs.append((sf, ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-threads', '2', '-ss', f'{vi:.3f}', '-i', D + vs + '.MP4',
+                 '-ss', f'{ai:.3f}', '-i', D + as_ + '.MP4', '-t', f'{d:.3f}', '-map', '0:v:0', '-map', '1:a:0',
+                 '-vf', vf, '-af', f"pan=mono|c0=c0,afade=t=in:d=0.03,afade=t=out:st={d-0.04:.3f}:d=0.04",
+                 '-c:v', 'prores_ks', '-profile:v', '3', '-c:a', 'pcm_s16le', sf]))
+AZ.render_all(jobs, workers=2)
+
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
        "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
@@ -166,7 +170,7 @@ for sf in segfiles:
     cmd += ['-i', sf]
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/whoosh.wav']
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
-        '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
         '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', OUT]
 print("total", round(total, 2))
