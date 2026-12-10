@@ -158,7 +158,7 @@ export class World {
     const S = this.sets;
     if (id === 1 || id === 16 || id === 2) drawSticker(S.stickerTex, t);
     if (id === 14 || id === 13) drawBoard(S.boardTex, t);
-    if (id === 12 || id === 9 || id === 7) drawCounter(S.counterTex, id === 12 ? t : COUNT[0]);
+    if (id === 12 || id === 9 || id === 7) drawCounter(S.counterTex, id === 12 ? t : COUNT[0] - 1);
     // the press stamps and the rollers turn (plant shots)
     const ph = (t * 1.8) % 1;
     S.platen.position.y = 2.5 - 0.95 * (ph < 0.35 ? Math.sin((ph / 0.35) * Math.PI) : 0);
