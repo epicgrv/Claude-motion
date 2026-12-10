@@ -38,6 +38,8 @@ const sm = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u 
 const lerpA = (a: AP, b: AP, k: number): AP => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, front: k < 0.5 ? a.front : b.front });
 const keys = (t: number, k: [number, AP][], dur = 0.25): AP => { if (t <= k[0][0]) return k[0][1]; for (let i = 0; i + 1 < k.length; i++) { const [t1, b] = k[i + 1]; if (t < t1) return lerpA(k[i][1], b, sm((t - (t1 - dur)) / dur)); } return k[k.length - 1][1]; };
 const breathe = (a: AP, t: number, s: number): AP => ({ ...a, x: a.x + 0.012 * Math.sin(t * 1.7 + s), y: a.y + 0.02 * Math.sin(t * 1.9 + s) });
+/** nervous glance: left, then right, then back to centre, with eased turns (no head snaps) */
+const glance = (t: number, a: number, b: number, c: number) => -0.9 * sm((t - a) / 0.3) + 1.8 * sm((t - b) / 0.3) - 0.9 * sm((t - c) / 0.3);
 const cheer = (t: number, s: number): AP => ({ x: CHEER.x + 0.05 * Math.sin(t * 8 + s), y: CHEER.y + 0.16 * Math.sin(t * 8 + s) });
 
 // ---------------- props (drawn once, cached) ----------------
@@ -194,7 +196,7 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
     }
     case 3: {
       // Jerry by the press: looks left, right... and slips the gold piece into his jacket
-      const look = t < 6.9 ? -0.9 : t < 7.7 ? 0.9 : 0;
+      const look = glance(t, 6.0, 6.9, 7.7);
       const armR = keys(t, [[5.9, OUT], [8.15, OUT], [8.5, CHEST]], 0.3);
       const p: V3 = [PLANT + 2.0, 0, -4.3];
       P("JERRY", JERRY, 3, p, { expr: t < 8.4 ? "nervous" : "grin", look, armR, armL: REST, hold: t < 8.55 ? HOLDS.gold() : undefined });
@@ -215,7 +217,7 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       break;
     }
     case 7: {
-      const look = t < 19.1 ? -0.9 : t < 19.8 ? 0.9 : 0;
+      const look = glance(t, 18.35, 19.1, 19.8);
       P("JERRY", JERRY, 3, [SWAP[0] - 0.05, 0, SWAP[2] - 0.95], { expr: t < 19.9 ? "nervous" : "grin", look, armL: { x: 0.35, y: 0.55, front: true }, armR: { x: 0.35, y: 0.55, front: true } });
       if (t > 18.6 && t < 20.0) sweatDrop(out, t, [SWAP[0] + 0.4, 1.95, SWAP[2] - 0.8]);
       break;
