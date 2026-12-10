@@ -244,10 +244,10 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       P("JERRY", JERRY, 3, jp, { expr: "grin", look: -0.7, armL: { x: 0.9, y: 0.35 }, hold: HOLDS.gold(), armR: HIP });
       const who: [string, number, string][] = [["FRIEND", 0, "#3f7fd0"], ["FAMILY", 1, "#1f8f4e"], ["STRANGER", 2, "#d62f3a"]];
       who.forEach(([lab, i, colr]) => {
-        const t0 = BUYERS[i] - 0.5, dst: V3 = [[-3.25, 0, -1.25], [-3.55, 0, -1.95], [-3.75, 0, -2.75]][i] as V3, p = walk(t, t0, t0 + 0.5, [dst[0] + 0.3, 0, dst[2] - 1.8], dst);
+        const t0 = BUYERS[i] - 0.5, dst: V3 = [[-3.1, 0, -1.3], [-3.4, 0, -1.95], [-3.6, 0, -2.75]][i] as V3, p = walk(t, t0, t0 + 0.5, [dst[0] + 0.3, 0, dst[2] - 1.8], dst);
         if (t < t0) return;
         P("B" + i, FOLK[(i + 1) % FOLK.length], 30 + i, p, { expr: t > BUYERS[i] + 0.2 ? "laugh" : "grin", mode: t < t0 + 0.5 ? "stroll" : "stand", phase: (t - t0) * 2, look: 0.6, armR: { x: 0.9, y: 0.3 }, hold: HOLDS.cash(), armL: t > BUYERS[i] + 0.2 ? cheer(t, i) : REST });
-        tag(out, t, BUYERS[i], [p[0] - 0.1 * i, [2.05, 2.5, 2.95][i], p[2]], lab, colr);
+        tag(out, t, BUYERS[i], [p[0] + 0.4, [2.15, 2.55, 2.95][i], p[2]], lab, colr);
       });
       break;
     }
