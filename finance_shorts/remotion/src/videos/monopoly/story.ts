@@ -30,18 +30,18 @@ const D = { light: "day" as Light, dof: 0, sunAz: 150, sunEl: 68 };
 const N = { light: "golden" as Light, dof: 0, sunAz: 160, sunEl: 70 };
 const CUPCAM = (): Key => ({ p0: [CX + 0.03, SY + 0.27, CZ + 0.58], l0: [CX, SY - 0.025, CZ], p1: [CX + 0.02, SY + 0.245, CZ + 0.52], l1: [CX, SY - 0.025, CZ], fov: [40, 40], ease: "io" });
 export const SHOTS: Shot[] = [
-  { id: 3, name: "guard steals", s: 0, e: 3.3, ...N, cam: { p0: [PLANT + 2.1, 1.62, -0.6], l0: [PLANT + 2.0, 1.3, -5.0], p1: [PLANT + 2.05, 1.6, -1.5], l1: [PLANT + 2.0, 1.32, -5.0], fov: [42, 40] } },
+  { id: 3, name: "guard steals", s: 0, e: 3.3, ...N, cam: { p0: [PLANT + 2.1, 1.62, -0.6], l0: [PLANT + 2.0, 1.3, -5.0], p1: [PLANT + 2.05, 1.6, -1.15], l1: [PLANT + 2.0, 1.3, -5.0], fov: [42, 41] } },
   { id: 1, name: "peel: try again", s: 3.3, e: 6.35, ...D, cam: CUPCAM() },
-  { id: 2, name: "nobody wins", s: 6.35, e: 9.8, ...D, cam: { p0: [0.15, 2.7, 7.4], l0: [0.15, 0.9, -2.6], p1: [0.15, 2.55, 6.6], l1: [0.15, 0.9, -2.6], fov: [48, 48] } },
-  { id: 4, name: "ex-cop, security chief", s: 9.8, e: 12.91, ...N, cam: { p0: [PLANT + 7.5, 1.6, -0.9], l0: [PLANT + 7.5, 1.45, -6.0], p1: [PLANT + 7.45, 1.6, -1.25], l1: [PLANT + 7.5, 1.45, -6.0], fov: [44, 43], ease: "o" } },
+  { id: 2, name: "nobody wins", s: 6.35, e: 9.8, ...D, cam: { p0: [0.15, 2.75, 7.9], l0: [0.15, 0.9, -2.6], p1: [0.15, 2.6, 7.2], l1: [0.15, 0.9, -2.6], fov: [50, 50] } },
+  { id: 4, name: "ex-cop, security chief", s: 9.8, e: 12.91, ...N, cam: { p0: [PLANT + 7.5, 1.6, -0.9], l0: [PLANT + 7.5, 1.25, -6.0], p1: [PLANT + 7.45, 1.6, -1.1], l1: [PLANT + 7.5, 1.25, -6.0], fov: [44, 43], ease: "o" } },
   { id: 5, name: "from the printer", s: 12.91, e: 16.11, ...N, cam: { p0: [PLANT - 0.6, 1.9, 0.9], l0: [PLANT - 0.9, 1.2, -6.0], p1: [PLANT - 0.9, 1.8, 0.3], l1: [PLANT - 1.4, 1.2, -6.0], fov: [48, 48] } },
   { id: 6, name: "sealed escorted untouchable", s: 16.11, e: 18.51, ...N, cam: { p0: [PLANT - 4.6, 1.55, 7.2], l0: [PLANT - 4.6, 1.35, -1.0], p1: [PLANT - 5.0, 1.55, 6.4], l1: [PLANT - 5.0, 1.35, -1.0], fov: [46, 46] } },
   { id: 7, name: "nobody looking", s: 18.51, e: 20.86, ...N, cam: { p0: [BACK + 1.05, 1.65, 1.2], l0: [BACK + 1.15, 1.25, -3.2], p1: [BACK + 1.1, 1.6, 0.5], l1: [BACK + 1.15, 1.25, -3.2], fov: [44, 42] } },
   { id: 8, name: "the swap", s: 20.86, e: 24.21, ...N, cam: { p0: [SWAP[0] - 0.1, 2.02, SWAP[2] + 0.42], l0: [SWAP[0] - 0.1, 0.8, SWAP[2] - 0.07], p1: [SWAP[0] - 0.1, 1.96, SWAP[2] + 0.38], l1: [SWAP[0] - 0.1, 0.8, SWAP[2] - 0.07], fov: [40, 40] } },
   { id: 9, name: "staff cannot win", s: 24.21, e: 26.21, ...N, cam: { p0: [BACK - 2.15, 1.75, -1.3], l0: [BACK - 2.15, 1.55, -8.0], p1: [BACK - 2.15, 1.72, -1.8], l1: [BACK - 2.15, 1.55, -8.0], fov: [44, 44] } },
-  { id: 10, name: "sold them", s: 26.21, e: 29.21, ...D, cam: { p0: [-3.4, 1.8, 5.0], l0: [-3.55, 1.25, -1.2], p1: [-3.45, 1.75, 4.3], l1: [-3.55, 1.25, -1.2], fov: [48, 46] } },
+  { id: 10, name: "sold them", s: 26.21, e: 29.21, ...D, cam: { p0: [-2.4, 1.8, 5.0], l0: [-2.45, 1.25, -1.2], p1: [-2.45, 1.75, 4.3], l1: [-2.45, 1.25, -1.2], fov: [48, 48] } },
   { id: 11, name: "lucky winner on TV", s: 29.21, e: 32.26, ...N, sunEl: 64, cam: { p0: [STUDIO, 1.95, 2.7], l0: [STUDIO, 1.95, -6.0], p1: [STUDIO, 1.9, 1.9], l1: [STUDIO, 1.9, -6.0], fov: [48, 48] } },
-  { id: 12, name: "$24 million", s: 32.26, e: 35.36, ...N, cam: { p0: [BACK + 1.75, 1.85, 1.8], l0: [BACK + 1.75, 1.8, -7.0], p1: [BACK + 1.75, 1.82, 1.0], l1: [BACK + 1.75, 1.8, -7.0], fov: [48, 47] } },
+  { id: 12, name: "$24 million", s: 32.26, e: 35.36, ...N, cam: { p0: [BACK + 1.95, 1.85, 1.8], l0: [BACK + 1.95, 1.8, -7.0], p1: [BACK + 1.95, 1.82, 1.0], l1: [BACK + 1.95, 1.8, -7.0], fov: [48, 47] } },
   { id: 13, name: "anonymous call", s: 35.36, e: 39.66, ...N, cam: { p0: [FBI - 0.7, 1.6, -0.1], l0: [FBI - 0.7, 1.3, -4.0], p1: [FBI - 0.7, 1.5, -0.8], l1: [FBI - 0.7, 1.25, -4.0], fov: [46, 44] } },
   { id: 14, name: "evidence board", s: 39.66, e: 42.71, ...N, cam: { p0: [BOARD[0] - 0.1, 1.6, -2.4], l0: [BOARD[0], 1.5, -8.9], p1: [BOARD[0] - 0.05, 1.6, -3.0], l1: [BOARD[0], 1.5, -8.9], fov: [44, 44] } },
   { id: 15, name: "prison", s: 42.71, e: 44.31, ...N, cam: { p0: [JAIL - 0.3, 1.6, 1.6], l0: [JAIL - 0.3, 1.4, -4.0], p1: [JAIL - 0.3, 1.6, 1.0], l1: [JAIL - 0.3, 1.4, -4.0], fov: [44, 42], ease: "o" } },

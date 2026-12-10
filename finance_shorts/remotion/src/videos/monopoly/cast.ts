@@ -113,7 +113,7 @@ const sparkle = (out: Stage, t: number, p: V3, s = 0.35, n = 5) => {
 const ring = (out: Stage, t: number, p: V3) => {
   const k = Math.round(((t * 3) % 1) * 8) / 8;
   card(out, "ring" + k, 300, 300, p, 0.5, 0, (g) => { g.strokeStyle = INK; g.lineWidth = 12; for (let i = 0; i < 3; i++) { const r = 40 + ((k + i / 3) % 1) * 100; g.globalAlpha = 1 - ((k + i / 3) % 1); g.beginPath(); g.arc(150, 150, r, -0.9, -0.1); g.stroke(); g.beginPath(); g.arc(150, 150, r, Math.PI + 0.1, Math.PI + 0.9); g.stroke(); } g.globalAlpha = 1; });
-  card(out, "ringTxt", 360, 150, [p[0] + 0.32, p[1] + 0.12, p[2]], 0.42, 0.08 * Math.sin(t * 30), (g) => { g.fillStyle = "#ffd23f"; g.font = '900 96px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 14; g.strokeStyle = INK; g.strokeText("RING!", 180, 80); g.fillText("RING!", 180, 80); });
+  card(out, "ringTxt", 360, 150, [p[0] + 0.05, p[1] + 0.32, p[2]], 0.42, 0.08 * Math.sin(t * 30), (g) => { g.fillStyle = "#ffd23f"; g.font = '900 96px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 14; g.strokeStyle = INK; g.strokeText("RING!", 180, 80); g.fillText("RING!", 180, 80); });
 };
 const confetti = (out: Stage, t: number, c: V3, spread: number, n = 40) => {
   const cols = ["#ffd23f", "#d62f3a", "#3fae8a", "#3f7fd0", "#ffffff", "#f08a2c"];
@@ -190,7 +190,7 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       seats.forEach(([p, i, tt]) => {
         const lost = t > tt;
         P("C" + i, FOLK[i], 20 + i, p, { mode: "sit", expr: lost ? (i % 2 ? "pained" : "nervous") : "smile", look: 0.2 * Math.sin(i * 2), armL: lost ? SHRUG : { x: 0.25, y: 0.5, front: true }, armR: lost ? SHRUG : { x: 0.2, y: 0.45, front: true }, headTilt: lost ? 6 : 0 });
-        tryAgain(out, t, tt, [p[0] * 0.8, p[1] + 2.0, p[2]], 0.75);
+        tryAgain(out, t, tt, [p[0] * 0.75, p[1] + 2.0, p[2]], 0.75);
       });
       break;
     }
@@ -240,11 +240,11 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
     case 9: P("JERRY", JERRY, 3, [BACK - 1.55, 0, -6.9], { expr: t > 25.11 ? "pained" : "neutral", look: -0.6, armL: t > 24.71 ? SHRUG : REST, armR: t > 24.71 ? SHRUG : REST, headTilt: 6 }); break;
     case 10: {
       // Jerry sells the pieces: friends, family, strangers line up; cash changes hands
-      const jp: V3 = [-2.75, 0, -1.1];
+      const jp: V3 = [-2.35, 0, -1.1];
       P("JERRY", JERRY, 3, jp, { expr: "grin", look: -0.7, armL: { x: 0.9, y: 0.35 }, hold: HOLDS.gold(), armR: HIP });
       const who: [string, number, string][] = [["FRIEND", 0, "#3f7fd0"], ["FAMILY", 1, "#1f8f4e"], ["STRANGER", 2, "#d62f3a"]];
       who.forEach(([lab, i, colr]) => {
-        const t0 = BUYERS[i] - 0.5, dst: V3 = [[-3.6, 0, -1.25], [-4.2, 0, -1.95], [-4.5, 0, -2.75]][i] as V3, p = walk(t, t0, t0 + 0.5, [dst[0] + 0.3, 0, dst[2] - 1.8], dst);
+        const t0 = BUYERS[i] - 0.5, dst: V3 = [[-3.25, 0, -1.25], [-3.55, 0, -1.95], [-3.75, 0, -2.75]][i] as V3, p = walk(t, t0, t0 + 0.5, [dst[0] + 0.3, 0, dst[2] - 1.8], dst);
         if (t < t0) return;
         P("B" + i, FOLK[(i + 1) % FOLK.length], 30 + i, p, { expr: t > BUYERS[i] + 0.2 ? "laugh" : "grin", mode: t < t0 + 0.5 ? "stroll" : "stand", phase: (t - t0) * 2, look: 0.6, armR: { x: 0.9, y: 0.3 }, hold: HOLDS.cash(), armL: t > BUYERS[i] + 0.2 ? cheer(t, i) : REST });
         tag(out, t, BUYERS[i], [p[0] - 0.1 * i, [2.05, 2.5, 2.95][i], p[2]], lab, colr);
@@ -255,11 +255,11 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       const S = STUDIO;
       P("HOST", HOST, 9, [S - 1.05, 0.4, -6.7], { expr: "laugh", look: 0.6, armL: HIP, armR: WIDE });
       P("WIN", WINNER, 4, [S + 0.05, 0.4, -6.0], { expr: "laugh", look: 0, armL: cheer(t, 1), armR: { x: 0.45, y: 0.75, front: true }, hold: HOLDS.cheque(), bounce: Math.max(0, Math.sin(t * 7)) * 0.8 });
-      P("JERRY", JERRY, 3, [S + 1.0, 0, -3.7], { expr: t > CUT_T + 0.6 ? "grin" : "smile_closed", look: -0.8, armL: t > CUT_T + 0.4 ? { x: 0.75, y: 0.3 } : REST, hold: t > CUT_T + 0.6 ? { ...HOLDS.cash(), side: -1 } : undefined, armR: HIP });
+      P("JERRY", JERRY, 3, [S + 0.8, 0, -3.7], { expr: t > CUT_T + 0.6 ? "grin" : "smile_closed", look: -0.8, armL: t > CUT_T + 0.4 ? { x: 0.75, y: 0.3 } : REST, hold: t > CUT_T + 0.6 ? { ...HOLDS.cash(), side: -1 } : undefined, armR: HIP });
       confetti(out, t, [S, 0.4, -5.6], 4.6, 46);
       // the cut: an envelope of cash slides from the winner to Jerry
       const u = sm((t - CUT_T) / 0.6);
-      if (t > CUT_T && u < 0.999) card(out, "cutEnv", 300, 210, L3([S + 0.45, 1.25, -5.7], [S + 0.75, 1.3, -3.8], u), 0.4, -0.2 + u * 0.4, cashEnv);
+      if (t > CUT_T && u < 0.999) card(out, "cutEnv", 300, 210, L3([S + 0.45, 1.25, -5.7], [S + 0.6, 1.3, -3.8], u), 0.4, -0.2 + u * 0.4, cashEnv);
       break;
     }
     case 12: P("JERRY", JERRY, 3, [BACK + 1.3, 0, -4.7], { expr: "laugh", look: 0.5, armL: { x: 0.55 + 0.04 * Math.sin(t * 8), y: -0.3 + 0.12 * Math.sin(t * 8) }, armR: SIDE, hold: HOLDS.cash(), bounce: Math.max(0, Math.sin(t * 6)) * 0.5 }); break;
@@ -270,7 +270,7 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       break;
     }
     case 14: break;
-    case 15: P("JERRY", JERRY, 3, [JAIL - 0.2, 0, -4.4], { expr: "dazed", look: 0, armL: REST, armR: REST, headTilt: -5 }); break;
+    case 15: P("JERRY", JERRY, 3, [JAIL + 0.0, 0, -4.4], { expr: "dazed", look: 0, armL: REST, armR: REST, headTilt: -5 }); break;
     case 16: {
       peelHand(out, t, PEEL2, PINCH_C, "pinchC");
       // "who's holding the winning piece?" - the guard's hand slides in with the gold piece
