@@ -22,7 +22,7 @@ mouth = np.round(m * 4).astype(int)
 voiced = cen[mouth >= 1]
 lo, hi = np.percentile(voiced, 28), np.percentile(voiced, 78)
 vis = np.where(cen < lo, 2, np.where(cen > hi, 1, 0)); vis[mouth == 0] = 0
-T = json.load(open(os.path.join(D, "transcript.json")))
+T = json.load(open(os.path.join(D, os.environ.get("TRANSCRIPT", "transcript.json"))))
 lines = []
 for k, s in enumerate(T):
     ws = [{"w": w[0], "s": w[1], "e": w[2]} for w in s["words"]]

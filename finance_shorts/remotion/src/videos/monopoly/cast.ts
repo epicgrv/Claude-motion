@@ -170,10 +170,10 @@ const peelHand = (out: Stage, t: number, win: [number, number], draw: (g: Canvas
   const { tip } = peelFold(Math.max(0.05, u));
   const lift = 0.012 + 0.03 * u;
   let p = stkPoint(Math.min(512, Math.max(0, tip[0])), Math.min(512, Math.max(0, tip[1])), lift);
-  if (t < a) p = L3([p[0] + 0.12, p[1] + 0.05, p[2] + 0.02], p, sm((t - (a - 0.35)) / 0.35));
-  if (t > b) p = L3(p, [p[0] - 0.16, p[1] - 0.1, p[2] + 0.04], sm((t - b) / 0.45));
+  if (t < a) p = L3([p[0] + 0.03, p[1] - 0.26, p[2] + 0.03], p, sm((t - (a - 0.35)) / 0.35));
+  if (t > b) p = L3(p, [p[0] + 0.02, p[1] - 0.28, p[2] + 0.04], sm((t - b) / 0.45));
   // anchor: the pinch point is at the card's left-middle -> shift the card centre right by half its width
-  const w = 0.075;
+  const w = 0.062;
   card(out, key, 520, 220, [p[0] + w * 0.46, p[1] - w * 0.03, p[2] + 0.01], w, 0.35, draw);
 };
 
@@ -185,48 +185,48 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
     case 1: peelHand(out, t, PEEL1, PINCH_C, "pinchC"); break;
     case 2: {
       // diners at the tables peel their stickers, one "TRY AGAIN" after another
-      const tt = [3.35, 3.9, 4.35, 4.75, 5.2];
+      const tt = [6.55, 7.05, 7.75, 8.3, 8.8];
       const seats: [V3, number, number][] = TABLES.slice(0, 5).map(([x, z], i): [V3, number, number] => [[x, 0.42, z + 0.9], i, tt[i]]);
       seats.forEach(([p, i, tt]) => {
         const lost = t > tt;
         P("C" + i, FOLK[i], 20 + i, p, { mode: "sit", expr: lost ? (i % 2 ? "pained" : "nervous") : "smile", look: 0.2 * Math.sin(i * 2), armL: lost ? SHRUG : { x: 0.25, y: 0.5, front: true }, armR: lost ? SHRUG : { x: 0.2, y: 0.45, front: true }, headTilt: lost ? 6 : 0 });
-        tryAgain(out, t, tt, [p[0], p[1] + 2.0, p[2]], 0.95);
+        tryAgain(out, t, tt, [p[0] * 0.8, p[1] + 2.0, p[2]], 0.75);
       });
       break;
     }
     case 3: {
       // Jerry by the press: looks left, right... and slips the gold piece into his jacket
-      const look = glance(t, 6.0, 6.9, 7.7);
-      const armR = keys(t, [[5.9, OUT], [8.15, OUT], [8.5, CHEST]], 0.3);
+      const look = glance(t, 0.25, 0.8, 1.45);
+      const armR = keys(t, [[0, OUT], [1.95, OUT], [2.3, CHEST]], 0.3);
       const p: V3 = [PLANT + 2.0, 0, -4.3];
-      P("JERRY", JERRY, 3, p, { expr: t < 8.4 ? "nervous" : "grin", look, armR, armL: REST, hold: t < 8.55 ? HOLDS.gold() : undefined });
-      if (t < 8.55) sparkle(out, t, [p[0] + 0.62, 1.35 - (t > 8.15 ? (t - 8.15) * 0.8 : 0), p[2] + 0.15], 0.22, 4);
+      P("JERRY", JERRY, 3, p, { expr: t < 2.2 ? "nervous" : "grin", look, armR, armL: REST, hold: t < 2.35 ? HOLDS.gold() : undefined });
+      if (t < 2.35) sparkle(out, t, [p[0] + 0.62, 1.35 - (t > 1.95 ? (t - 1.95) * 0.8 : 0), p[2] + 0.15], 0.22, 4);
       break;
     }
-    case 4: P("JERRY", JERRY, 3, [PLANT + 7.5, 0, -4.5], { expr: t > 10.6 ? "grin" : "smile", look: 0, armL: HIP, armR: HIP, headTilt: -3 }); break;
+    case 4: P("JERRY", JERRY, 3, [PLANT + 7.5, 0, -4.5], { expr: t > 10.81 ? "grin" : "smile", look: 0, armL: HIP, armR: HIP, headTilt: -3 }); break;
     case 5: {
-      const p = walk(t, 12.9, 15.8, [PLANT + 0.8, 0, -5.2], [PLANT - 2.6, 0, -4.4]);
-      P("JERRY", JERRY, 3, p, { expr: "stern", mode: "stroll", phase: (t - 12.9) * 1.6, look: -0.4, armR: { x: 0.25, y: 0.95 }, hold: HOLDS.briefcase(), armL: REST });
+      const p = walk(t, 13.11, 16.01, [PLANT - 0.1, 0, -5.0], [PLANT - 2.0, 0, -4.6]);
+      P("JERRY", JERRY, 3, p, { expr: "stern", mode: "stroll", phase: (t - 13.11) * 1.6, look: -0.4, armR: { x: 0.25, y: 0.95 }, hold: HOLDS.briefcase(), armL: REST });
       break;
     }
     case 6: {
-      const p = walk(t, 15.9, 18.3, [PLANT - 4.0, 0, -0.1], [PLANT - 5.4, 0, -0.4]);
-      P("ESC1", ESCORT, 5, [p[0] - 0.95, 0, p[2] - 0.35], { expr: "stern", mode: "stroll", phase: (t - 15.9) * 1.6 + 1, look: -0.3, armL: REST, armR: REST });
-      P("JERRY", JERRY, 3, p, { expr: "stern", mode: "stroll", phase: (t - 15.9) * 1.6, look: -0.2, armR: { x: 0.25, y: 0.95 }, hold: HOLDS.briefcase(), armL: REST });
-      P("ESC2", { ...ESCORT, skin: "#ecd0b6" }, 7, [p[0] + 0.95, 0, p[2] - 0.35], { expr: "stern", mode: "stroll", phase: (t - 15.9) * 1.6 + 2, look: -0.3, armL: REST, armR: REST });
+      const p = walk(t, 16.11, 18.51, [PLANT - 4.4, 0, -0.1], [PLANT - 5.1, 0, -0.4]);
+      P("ESC1", ESCORT, 5, [p[0] - 0.95, 0, p[2] - 0.35], { expr: "stern", mode: "stroll", phase: (t - 16.11) * 1.6 + 1, look: -0.3, armL: REST, armR: REST });
+      P("JERRY", JERRY, 3, p, { expr: "stern", mode: "stroll", phase: (t - 16.11) * 1.6, look: -0.2, armR: { x: 0.25, y: 0.95 }, hold: HOLDS.briefcase(), armL: REST });
+      P("ESC2", { ...ESCORT, skin: "#ecd0b6" }, 7, [p[0] + 0.95, 0, p[2] - 0.35], { expr: "stern", mode: "stroll", phase: (t - 16.11) * 1.6 + 2, look: -0.3, armL: REST, armR: REST });
       break;
     }
     case 7: {
-      const look = glance(t, 18.35, 19.1, 19.8);
-      P("JERRY", JERRY, 3, [SWAP[0] - 0.05, 0, SWAP[2] - 0.95], { expr: t < 19.9 ? "nervous" : "grin", look, armL: { x: 0.35, y: 0.55, front: true }, armR: { x: 0.35, y: 0.55, front: true } });
-      if (t > 18.6 && t < 20.0) sweatDrop(out, t, [SWAP[0] + 0.4, 1.95, SWAP[2] - 0.8]);
+      const look = glance(t, 18.56, 19.31, 20.01);
+      P("JERRY", JERRY, 3, [SWAP[0] - 0.05, 0, SWAP[2] - 0.95], { expr: t < 20.11 ? "nervous" : "grin", look, armL: { x: 0.35, y: 0.55, front: true }, armR: { x: 0.35, y: 0.55, front: true } });
+      if (t > 18.81 && t < 20.21) sweatDrop(out, t, [SWAP[0] + 0.4, 1.95, SWAP[2] - 0.8]);
       break;
     }
     case 8: {
       // overhead: the gold piece leaves the envelope upward (to Jerry's pocket), the plain piece comes back into its slot
-      const slot: V3 = [BACK + 0.995, SWAP[1] + 0.012, SWAP[2] + 0.065], away: V3 = [slot[0] + 0.02, slot[1] + 0.03, slot[2] - 0.42];
+      const slot: V3 = [BACK + 0.995, SWAP[1] + 0.012, SWAP[2] + 0.065], away: V3 = [slot[0] + 0.02, slot[1] + 0.03, slot[2] - 0.3];
       const outU = sm((t - SWAP_OUT[0]) / (SWAP_OUT[1] - SWAP_OUT[0])), inU = sm((t - SWAP_IN[0]) / (SWAP_IN[1] - SWAP_IN[0]));
-      const PW = 0.085, HW = 0.2;
+      const PW = 0.085, HW = 0.16;
       const gp = L3(slot, away, outU);
       if (outU < 0.999) { card(out, "goldFlat", 200, 230, gp, PW, 0, (g) => goldPiece(g, 14, 14, 172, 202), true); sparkle(out, t, [gp[0], gp[1] + 0.03, gp[2]], 0.07, 4); }
       const reachO = sm((t - (SWAP_OUT[0] - 0.4)) / 0.4);
@@ -237,14 +237,14 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       if (t > SWAP_IN[0] - 0.45 && reachI > 0.01) { const tip = t < SWAP_IN[1] ? gin : L3(away, slot, reachI); card(out, "pinchFlatI", 520, 220, [tip[0], tip[1] + 0.01, tip[2] - HW * 0.46 - PW * 0.45], HW, Math.PI / 2, PINCH, true); }
       break;
     }
-    case 9: P("JERRY", JERRY, 3, [BACK - 1.45, 0, -6.3], { expr: t > 24.9 ? "pained" : "neutral", look: -0.6, armL: t > 24.5 ? SHRUG : REST, armR: t > 24.5 ? SHRUG : REST, headTilt: 6 }); break;
+    case 9: P("JERRY", JERRY, 3, [BACK - 1.55, 0, -6.9], { expr: t > 25.11 ? "pained" : "neutral", look: -0.6, armL: t > 24.71 ? SHRUG : REST, armR: t > 24.71 ? SHRUG : REST, headTilt: 6 }); break;
     case 10: {
       // Jerry sells the pieces: friends, family, strangers line up; cash changes hands
       const jp: V3 = [-2.75, 0, -1.1];
       P("JERRY", JERRY, 3, jp, { expr: "grin", look: -0.7, armL: { x: 0.9, y: 0.35 }, hold: HOLDS.gold(), armR: HIP });
       const who: [string, number, string][] = [["FRIEND", 0, "#3f7fd0"], ["FAMILY", 1, "#1f8f4e"], ["STRANGER", 2, "#d62f3a"]];
       who.forEach(([lab, i, colr]) => {
-        const t0 = BUYERS[i] - 0.5, dst: V3 = [[-3.6, 0, -1.25], [-4.2, 0, -1.95], [-4.5, 0, -2.75]][i] as V3, p = walk(t, t0, t0 + 0.5, [dst[0] - 2.2, 0, dst[2]], dst);
+        const t0 = BUYERS[i] - 0.5, dst: V3 = [[-3.6, 0, -1.25], [-4.2, 0, -1.95], [-4.5, 0, -2.75]][i] as V3, p = walk(t, t0, t0 + 0.5, [dst[0] + 0.3, 0, dst[2] - 1.8], dst);
         if (t < t0) return;
         P("B" + i, FOLK[(i + 1) % FOLK.length], 30 + i, p, { expr: t > BUYERS[i] + 0.2 ? "laugh" : "grin", mode: t < t0 + 0.5 ? "stroll" : "stand", phase: (t - t0) * 2, look: 0.6, armR: { x: 0.9, y: 0.3 }, hold: HOLDS.cash(), armL: t > BUYERS[i] + 0.2 ? cheer(t, i) : REST });
         tag(out, t, BUYERS[i], [p[0] - 0.1 * i, [2.05, 2.5, 2.95][i], p[2]], lab, colr);
@@ -253,20 +253,20 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
     }
     case 11: {
       const S = STUDIO;
-      P("HOST", HOST, 9, [S - 1.45, 0.4, -6.3], { expr: "laugh", look: 0.6, armL: HIP, armR: WIDE });
-      P("WIN", WINNER, 4, [S + 0.15, 0.4, -5.6], { expr: "laugh", look: 0, armL: cheer(t, 1), armR: { x: 0.45, y: 0.75, front: true }, hold: HOLDS.cheque(), bounce: Math.max(0, Math.sin(t * 7)) * 0.8 });
-      P("JERRY", JERRY, 3, [S + 1.55, 0, -3.3], { expr: t > CUT_T + 0.6 ? "grin" : "smile_closed", look: -0.8, armL: t > CUT_T + 0.4 ? { x: 0.75, y: 0.3 } : REST, hold: t > CUT_T + 0.6 ? { ...HOLDS.cash(), side: -1 } : undefined, armR: HIP });
-      confetti(out, t, [S, 0.4, -5.2], 6, 46);
+      P("HOST", HOST, 9, [S - 1.05, 0.4, -6.7], { expr: "laugh", look: 0.6, armL: HIP, armR: WIDE });
+      P("WIN", WINNER, 4, [S + 0.05, 0.4, -6.0], { expr: "laugh", look: 0, armL: cheer(t, 1), armR: { x: 0.45, y: 0.75, front: true }, hold: HOLDS.cheque(), bounce: Math.max(0, Math.sin(t * 7)) * 0.8 });
+      P("JERRY", JERRY, 3, [S + 1.0, 0, -3.7], { expr: t > CUT_T + 0.6 ? "grin" : "smile_closed", look: -0.8, armL: t > CUT_T + 0.4 ? { x: 0.75, y: 0.3 } : REST, hold: t > CUT_T + 0.6 ? { ...HOLDS.cash(), side: -1 } : undefined, armR: HIP });
+      confetti(out, t, [S, 0.4, -5.6], 4.6, 46);
       // the cut: an envelope of cash slides from the winner to Jerry
       const u = sm((t - CUT_T) / 0.6);
-      if (t > CUT_T && u < 0.999) card(out, "cutEnv", 300, 210, L3([S + 0.55, 1.2, -5.3], [S + 1.15, 1.25, -3.2], u), 0.4, -0.2 + u * 0.4, cashEnv);
+      if (t > CUT_T && u < 0.999) card(out, "cutEnv", 300, 210, L3([S + 0.45, 1.25, -5.7], [S + 0.75, 1.3, -3.8], u), 0.4, -0.2 + u * 0.4, cashEnv);
       break;
     }
-    case 12: P("JERRY", JERRY, 3, [BACK + 1.05, 0, -4.7], { expr: "laugh", look: 0.5, armL: cheer(t, 2), armR: SIDE, hold: HOLDS.cash(), bounce: Math.max(0, Math.sin(t * 6)) * 0.5 }); break;
+    case 12: P("JERRY", JERRY, 3, [BACK + 1.3, 0, -4.7], { expr: "laugh", look: 0.5, armL: { x: 0.55 + 0.04 * Math.sin(t * 8), y: -0.3 + 0.12 * Math.sin(t * 8) }, armR: SIDE, hold: HOLDS.cash(), bounce: Math.max(0, Math.sin(t * 6)) * 0.5 }); break;
     case 13: {
       const ringing = t >= RING[0] && t < RING[1];
-      P("AGENT", AGENT, 11, [FBI - 0.45, 0, -4.75], { expr: t < RING[1] ? "neutral" : "shock", look: 0.4, armL: REST, armR: t >= RING[1] ? { x: 0.55, y: -0.12 } : REST, hold: t >= RING[1] ? HOLDS.phone() : undefined });
-      if (ringing) ring(out, t, [FBI - 0.2, 1.08, -3.4]);
+      P("AGENT", AGENT, 11, [FBI - 0.75, 0, -4.75], { expr: t < RING[1] ? "neutral" : "shock", look: 0.4, armL: REST, armR: t >= RING[1] ? { x: 0.55, y: -0.12 } : REST, hold: t >= RING[1] ? HOLDS.phone() : undefined });
+      if (ringing) ring(out, t, [FBI - 0.5, 1.08, -3.4]);
       break;
     }
     case 14: break;
@@ -276,9 +276,9 @@ export const stage = (id: number, t: number, s0: number, light: Light, cam: CamI
       // "who's holding the winning piece?" - the guard's hand slides in with the gold piece
       const u = sm((t - GOLD_IN_T) / 0.55);
       if (u > 0.001) {
-        const p = L3([CUP[0] + 0.2, STK[1] - 0.05, CUP[2] + 0.075], [CUP[0] + 0.058, STK[1] - 0.05, CUP[2] + 0.075], u);
-        card(out, "goldNear", 200, 230, p, 0.05, -0.12, (g) => goldPiece(g, 14, 14, 172, 202));
-        card(out, "pinchJ", 520, 220, [p[0] + 0.052, p[1] - 0.004, p[2] - 0.002], 0.11, 0, PINCH);
+        const p = L3([CUP[0] + 0.07, STK[1] - 0.3, CUP[2] + 0.075], [CUP[0] + 0.07, STK[1] - 0.045, CUP[2] + 0.075], u);
+        card(out, "goldNear", 200, 230, p, 0.045, -0.1, (g) => goldPiece(g, 14, 14, 172, 202));
+        card(out, "pinchJ", 520, 220, [p[0] + 0.003, p[1] - 0.026 - 0.032, p[2] - 0.002], 0.07, -Math.PI / 2, PINCH);
         sparkle(out, t, [p[0], p[1], p[2] + 0.005], 0.04, 5);
       }
       break;

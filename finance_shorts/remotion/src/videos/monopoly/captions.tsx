@@ -50,7 +50,7 @@ const easeOut = (u: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 2;
 const backOut = (u: number) => { const x = Math.min(1, Math.max(0, u)), c = 1.6; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
 
 /** caption height (top of the caption block, % of frame) per moment: lower where a shot shows important text */
-const LOW: [number, number][] = [[0, 2.86], [44.1, 49]];
+const LOW: [number, number][] = [[3.3, 6.35], [44.31, 50]];
 const capTop = (t: number) => (LOW.some(([a, b]) => t >= a && t < b) ? 82 : 76);
 
 const OUTLINE = `0 0 2px ${INK}, 0 0 2px ${INK}, 0 0 3px ${INK}`;
@@ -104,7 +104,7 @@ export const Captions: React.FC<{ t: number; mode?: CapMode }> = ({ t, mode = "a
       </AbsoluteFill>
     );
   }
-  if (t >= STAMPS[0] - 0.1 && t < 18.3) return null; // the stamps carry these words
+  if (t >= STAMPS[0] - 0.1 && t < 18.51) return null; // the stamps carry these words
   const c = CHUNKS.find((k) => t >= k.s - 0.06 && t < k.e);
   if (!c) return null;
   const out = Math.min(1, Math.max(0, (t - (c.e - 0.12)) / 0.12));
@@ -126,21 +126,32 @@ export const Captions: React.FC<{ t: number; mode?: CapMode }> = ({ t, mode = "a
   );
 };
 
-/** on-screen hook headline, first 2.8 s (from frame 1) */
+/** on-screen hook headline (from frame 1): "HE GUARDED $1,000,000 PIECES" then, on "was stealing them", "...AND STOLE THEM" */
 export const HookTitle: React.FC<{ t: number }> = ({ t }) => {
-  if (t > 2.86) return null;
-  const a = (d: number) => easeOut((t - d) / 0.2), out = t > 2.66 ? Math.min(1, (t - 2.66) / 0.2) : 0;
-  const st = (d: number, size: number, color: string): React.CSSProperties => ({
-    display: "inline-block", opacity: a(d) * (1 - out), transform: `translateY(${24 * (1 - a(d))}px) scale(${0.85 + 0.15 * a(d)})`,
-    fontFamily: SANS, fontWeight: 900, fontSize: size, color, letterSpacing: -1.5, WebkitTextStroke: `${Math.round(size / 13)}px ${INK}`, paintOrder: "stroke fill", textShadow: SHADOW,
+  if (t > 3.3) return null;
+  const SW = 1.93; // "was stealing them"
+  const a = (d: number) => easeOut((t - d) / 0.18);
+  const st = (d: number, size: number, color: string, fade: number): React.CSSProperties => ({
+    display: "inline-block", opacity: a(d) * fade, transform: `translateY(${24 * (1 - a(d))}px) scale(${0.85 + 0.15 * a(d)})`,
+    fontFamily: SANS, fontWeight: 900, fontSize: size, color, letterSpacing: -1.5, WebkitTextStroke: `${Math.round(size / 13)}px ${INK}`, paintOrder: "stroke fill", textShadow: SHADOW, whiteSpace: "nowrap",
   });
+  const f1 = 1 - Math.min(1, Math.max(0, (t - (SW - 0.08)) / 0.1)), f2 = 1 - Math.min(1, Math.max(0, (t - 3.12) / 0.18));
+  // the "STOLE" slam: overshoot + a short shake
+  const k = t - SW, slam = k < 0 ? 0 : k < 0.12 ? 1.9 - 0.9 * (k / 0.12) : 1, shake = k > 0 && k < 0.35 ? 10 * Math.sin(k * 90) * (1 - k / 0.35) : 0;
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", top: "6%" }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.04 }}>
-        <span style={st(-0.2, 76, "#ffffff")}>FOR 12 YEARS</span>
-        <span style={st(-0.1, 124, "#ffd72e")}>NOBODY</span>
-        <span style={st(-0.05, 110, "#ff4a4a")}>COULD WIN</span>
-      </div>
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", top: "7%" }}>
+      {t < SW ? (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.04 }}>
+          <span style={st(-0.2, 84, "#ffffff", f1)}>HE GUARDED</span>
+          <span style={st(-0.1, 132, "#5cf5a6", f1)}>$1,000,000</span>
+          <span style={st(0.35, 84, "#ffffff", f1)}>PIECES...</span>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.04, transform: `translateX(${shake}px)` }}>
+          <span style={st(SW, 92, "#ffffff", f2)}>...AND STOLE</span>
+          <span style={{ ...st(SW, 170, "#ff3b3b", f2), transform: `scale(${slam})` }}>THEM</span>
+        </div>
+      )}
     </AbsoluteFill>
   );
 };
@@ -148,12 +159,11 @@ export const HookTitle: React.FC<{ t: number }> = ({ t }) => {
 // ---------------- banners (screen space, top safe zone) ----------------
 type Banner = { s: number; e: number; text: string; bg: string; fg?: string; sub?: string; subCols?: [string, string]; y?: number };
 export const BANNERS: Banner[] = [
-  { s: 3.0, e: 5.85, text: "1989 → 2001", bg: "#14213f" },
-  { s: 9.74, e: 12.65, text: "JERRY JACOBSON", sub: "EX-COP • SECURITY CHIEF", subCols: ["#3f6fb5", "#b3242f"], bg: "#14213f" },
-  { s: 13.9, e: 15.8, text: "$1,000,000 PIECES", bg: "#1f8f4e" },
-  { s: 32.15, e: 35.1, text: "$24,000,000", bg: "#1f8f4e" },
-  { s: 35.3, e: 37.6, text: "FBI • 2001", bg: "#14213f" },
-  { s: 42.6, e: 44.1, text: "3 YEARS IN PRISON", bg: "#d62f3a" },
+  { s: 3.45, e: 6.3, text: "1989 → 2001", bg: "#14213f" },
+  { s: 9.85, e: 12.86, text: "JERRY JACOBSON", sub: "EX-COP • SECURITY CHIEF", subCols: ["#3f6fb5", "#b3242f"], bg: "#14213f" },
+  { s: 14.11, e: 16.01, text: "$1,000,000 PIECES", bg: "#1f8f4e" },
+  { s: 35.51, e: 37.81, text: "FBI • 2001", bg: "#14213f" },
+  { s: 42.81, e: 44.31, text: "3 YEARS IN PRISON", bg: "#d62f3a" },
 ];
 export const Banners: React.FC<{ t: number }> = ({ t }) => {
   const b = BANNERS.find((k) => t >= k.s && t < k.e);
@@ -173,8 +183,8 @@ export const Banners: React.FC<{ t: number }> = ({ t }) => {
 /** SEALED / ESCORTED / UNTOUCHABLE: red rubber stamps that slam onto the screen one after another */
 const STAMP_TXT: [string, number, number][] = [["SEALED", -7, 30], ["ESCORTED", 5, 44], ["UNTOUCHABLE", -4, 58]];
 export const Stamps: React.FC<{ t: number }> = ({ t }) => {
-  if (t < STAMPS[0] || t >= 18.3) return null;
-  const fade = 1 - Math.min(1, Math.max(0, (t - 18.1) / 0.2));
+  if (t < STAMPS[0] || t >= 18.51) return null;
+  const fade = 1 - Math.min(1, Math.max(0, (t - 18.31) / 0.2));
   return (
     <AbsoluteFill>
       {STAMP_TXT.map(([txt, rot, top], i) => {

@@ -25,7 +25,7 @@ export const STK_W = 0.075;
 /** the swap table top (back room) */
 export const SWAP: V3 = [BACK + 1.2, 0.8, -2.6];
 /** evidence board centre (FBI) */
-export const BOARD: V3 = [FBI + 1.5, 2.0, -8.9];
+export const BOARD: V3 = [FBI + 3.0, 2.0, -8.9];
 export const BOARD_W = 2.0, BOARD_H = 3.0;
 /** diner tables (x, z); diners sit on the stool in front (+z) */
 export const TABLES: [number, number][] = [[-2.0, -4.4], [0.6, -5.2], [2.3, -3.6], [-1.3, -1.9], [1.3, -1.2], [-3.6, 0.0]];
@@ -101,16 +101,16 @@ export const sheetTex = () => ctex("mo_sheet", 1024, 768, (g) => {
 const vanSide = () => ctex("mo_van", 1024, 512, (g) => {
   g.fillStyle = "#3d4a3a"; g.fillRect(0, 0, 1024, 512); g.fillStyle = "#2f392d"; for (let x = 0; x < 1024; x += 128) g.fillRect(x, 0, 4, 512);
   for (const [x, y] of [[60, 60], [964, 60], [60, 452], [964, 452], [512, 60], [512, 452]]) { g.fillStyle = "#8a9488"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
-  g.fillStyle = "#e8c45a"; g.font = '900 96px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("IRONSIDE", 512, 210);
-  g.fillStyle = "#f4f1ea"; g.font = '900 56px "Arial Black", Arial'; g.fillText("SECURITY TRANSPORT", 512, 310);
+  g.fillStyle = "#e8c45a"; g.font = '900 72px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("IRONSIDE", 760, 210);
+  g.fillStyle = "#f4f1ea"; g.font = '900 40px "Arial Black", Arial'; g.fillText("SECURITY TRANSPORT", 760, 300);
 });
 const corkBoard = () => ctex("mo_cork", 512, 512, (g, r) => { g.fillStyle = "#b98a55"; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 2400; i++) { g.fillStyle = r() < 0.5 ? "rgba(90,55,25,.3)" : "rgba(240,210,160,.25)"; g.fillRect(r() * 512, r() * 512, 3, 2); } });
 const studioWall = () => ctex("mo_studioW", 1024, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#2a1450"); gr.addColorStop(1, "#4a1f6e"); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512); g.strokeStyle = "rgba(255,210,63,.2)"; g.lineWidth = 6; for (let x = -512; x < 1024; x += 90) { g.beginPath(); g.moveTo(x, 512); g.lineTo(x + 512, 0); g.stroke(); } });
 const winnerBackdrop = () => ctex("mo_winner", 1600, 800, (g) => {
   const gr = g.createRadialGradient(800, 420, 40, 800, 420, 900); gr.addColorStop(0, "#ffe58a"); gr.addColorStop(0.5, "#ff9f1c"); gr.addColorStop(1, "#c0262f"); g.fillStyle = gr; g.fillRect(0, 0, 1600, 800);
   g.save(); g.translate(800, 420); for (let i = 0; i < 24; i++) { g.rotate(Math.PI / 12); g.fillStyle = i % 2 ? "rgba(255,255,255,.16)" : "rgba(255,255,255,0)"; g.beginPath(); g.moveTo(0, 0); g.lineTo(1000, -130); g.lineTo(1000, 130); g.fill(); } g.restore();
-  g.textAlign = "center"; g.textBaseline = "middle"; g.font = '900 300px "Arial Black", Arial'; g.lineWidth = 24; g.strokeStyle = "#241726"; g.strokeText("WINNER!", 800, 380); g.fillStyle = "#ffffff"; g.fillText("WINNER!", 800, 380);
-  g.font = '900 90px "Arial Black", Arial'; g.lineWidth = 12; g.strokeText("PRIZE GAME LIVE", 800, 640); g.fillStyle = "#ffd23f"; g.fillText("PRIZE GAME LIVE", 800, 640);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.font = '900 190px "Arial Black", Arial'; g.lineWidth = 18; g.strokeStyle = "#241726"; g.strokeText("WINNER!", 800, 250); g.fillStyle = "#ffffff"; g.fillText("WINNER!", 800, 250);
+  g.font = '900 72px "Arial Black", Arial'; g.lineWidth = 10; g.strokeText("PRIZE GAME LIVE", 800, 410); g.fillStyle = "#ffd23f"; g.fillText("PRIZE GAME LIVE", 800, 410);
 });
 const rulesTex = () => ctex("mo_rules", 1000, 1300, (g) => {
   g.fillStyle = "#f7f3e8"; g.fillRect(0, 0, 1000, 1300); g.lineWidth = 18; g.strokeStyle = "#241726"; g.strokeRect(9, 9, 982, 1282);
@@ -221,7 +221,7 @@ export class Sets {
     const side = plane(4, 3.4, cage); side.rotation.y = Math.PI / 2; at(side, X + 5.0, 1.7, -8.0); side.rotation.y = Math.PI / 2; g.add(side);
     for (const x of [X + 5.0, X + 10.0]) b.add(boxGeo(V(x - 0.05, 0, -6.05), V(x + 0.05, 3.4, -5.95), 0), steel);
     b.add(boxGeo(V(X + 5.0, 3.35, -6.05), V(X + 10, 3.45, -5.95), 0), steel);
-    const ao = plane(3.0, 0.7, pic(signTex("mo_auth", ["AUTHORIZED ONLY"], { bg: "#c0262f", fg: "#ffffff", w: 1000, h: 230, sizes: [120], shadow: false }))); at(ao, X + 7.5, 2.9, -5.94); g.add(ao);
+    const ao = plane(1.8, 0.42, pic(signTex("mo_auth", ["AUTHORIZED ONLY"], { bg: "#c0262f", fg: "#ffffff", w: 1000, h: 230, sizes: [120], shadow: false }))); at(ao, X + 7.5, 2.7, -5.94); g.add(ao);
     for (let i = 0; i < 4; i++) b.add(boxGeo(V(X + 6 + i * 0.9, 0, -9.5), V(X + 6.7 + i * 0.9, 1.1 + (i % 2) * 0.4, -8.6), 0), col("crate", "#8a6a3a"));
     // armoured van (left), long side facing the camera
     const vg = new THREE.Group(), vm = lam("mo_vanM", () => ({ map: vanSide() })), vd = col("vanD", "#2f392d"), vgl = col("vanGl", "#1f2a3a");
@@ -302,10 +302,10 @@ export class Sets {
     // evidence board (cork frame + drawn photos/strings)
     b.add(boxGeo(V(BOARD[0] - BOARD_W / 2 - 0.12, BOARD[1] - BOARD_H / 2 - 0.12, -D), V(BOARD[0] + BOARD_W / 2 + 0.12, BOARD[1] + BOARD_H / 2 + 0.12, -D + 0.06), 0), col("boardFrame", "#5a3b2a"));
     const bd = plane(BOARD_W, BOARD_H, pic(this.boardTex.tex)); at(bd, BOARD[0], BOARD[1], -D + 0.075); g.add(bd); void corkBoard;
-    const fs = plane(2.4, 0.6, pic(signTex("mo_fbiSign", ["FBI FIELD OFFICE"], { bg: "#14213f", fg: "#e8c45a", w: 1000, h: 250, sizes: [110], shadow: false }))); at(fs, X - 3.4, 3.1, -D + 0.08); g.add(fs);
+    const fs = plane(2.4, 0.6, pic(signTex("mo_fbiSign", ["FBI FIELD OFFICE"], { bg: "#14213f", fg: "#e8c45a", w: 1000, h: 250, sizes: [110], shadow: false }))); at(fs, X - 0.7, 3.05, -D + 0.08); g.add(fs);
     // window with blinds (left)
-    const win = plane(2.6, 1.8, pic(nightCity())); at(win, X - 3.4, 1.8, -D + 0.08); g.add(win);
-    for (let i = 0; i < 12; i++) b.add(boxGeo(V(X - 4.7, 0.95 + i * 0.15, -D + 0.12), V(X - 2.1, 1.0 + i * 0.15, -D + 0.16), 0), col("blind", "#c9ced8"));
+    const win = plane(2.6, 1.8, pic(nightCity())); at(win, X - 4.6, 1.8, -D + 0.08); g.add(win);
+    for (let i = 0; i < 12; i++) b.add(boxGeo(V(X - 5.9, 0.95 + i * 0.15, -D + 0.12), V(X - 3.3, 1.0 + i * 0.15, -D + 0.16), 0), col("blind", "#c9ced8"));
     // desk with lamp and phone (front centre)
     b.add(boxGeo(V(X - 1.6, 0, -4.2), V(X + 1.0, 0.76, -3.0), 0), col("fbiDesk", "#4a3a2a"));
     b.add(boxGeo(V(X - 1.65, 0.76, -4.25), V(X + 1.05, 0.8, -2.95), 0), col("fbiDeskTop", "#2b2420"));
@@ -315,11 +315,11 @@ export class Sets {
     g.add(at(mesh(new THREE.ConeGeometry(0.13, 0.15, 18, 1, true), col("fLampS", "#2f6a4a"), false), X + 0.62, 1.22, -3.82));
     this.lamp = new THREE.MeshBasicMaterial({ color: "#fff2c4" }); g.add(at(mesh(new THREE.SphereGeometry(0.045, 10, 8), this.lamp, false), X + 0.62, 1.18, -3.82));
     // phone: base + handset (handset jiggles while ringing)
-    g.add(at(box(0.24, 0.07, 0.2, col("phoneB", "#1c1f26")), X - 0.2, 0.835, -3.45));
-    g.add(at(box(0.16, 0.012, 0.1, col("phoneKeys", "#5a6478")), X - 0.2, 0.876, -3.4));
+    g.add(at(box(0.24, 0.07, 0.2, col("phoneB", "#1c1f26")), X - 0.5, 0.835, -3.45));
+    g.add(at(box(0.16, 0.012, 0.1, col("phoneKeys", "#5a6478")), X - 0.5, 0.876, -3.4));
     const hs = box(0.26, 0.05, 0.06, col("handset", "#1c1f26")); this.handset.add(hs);
     for (const dx of [-0.12, 0.12]) this.handset.add(at(box(0.06, 0.06, 0.08, col("handset", "#1c1f26")), dx, -0.02, 0));
-    at(this.handset, X - 0.2, 0.9, -3.5); g.add(this.handset);
+    at(this.handset, X - 0.5, 0.9, -3.5); g.add(this.handset);
     b.build(g);
   }
 
