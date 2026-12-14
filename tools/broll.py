@@ -15,10 +15,10 @@ def src_dur(src):
 
 
 def inject(fc, cmd, clips, lut, outdir):
-    """clips: [(t0, t1, src, v_in, fy, z0, z1)] in timeline seconds.
+    """clips: [(t0, t1, src, v_in, fy, z0, z1[, fade])] in timeline seconds; fade = soft dissolve in/out (s).
     Renders each cutaway, adds it as an input and overlays it on [vc] -> [vb]."""
     jobs, files = [], []
-    for k, (t0, t1, src, vi, fy, z0, z1) in enumerate(clips):
+    for k, (t0, t1, src, vi, fy, z0, z1, *_) in enumerate(clips):
         d = t1 - t0
         vi = max(0.0, min(vi, src_dur(src) - d - 0.05))
         f = os.path.join(outdir, f'b{k}_{src}_{vi:.2f}_{d:.2f}.mov')
@@ -31,9 +31,16 @@ def inject(fc, cmd, clips, lut, outdir):
     AZ.render_all(jobs, workers=3)
     base = cmd.count('-i')
     cur = 'vc'
-    for k, ((t0, t1, *_), f) in enumerate(zip(clips, files)):
+    for k, ((t0, t1, *rest), f) in enumerate(zip(clips, files)):
         cmd += ['-i', f]
-        fc.insert(-2, f"[{base + k}:v]setpts=PTS-STARTPTS+{t0:.3f}/TB[bi{k}]")
+        fd = rest[5] if len(rest) > 5 else 0
+        fin, fout = fd if isinstance(fd, tuple) else (fd, fd)
+        fade = "format=yuva422p10le," if (fin or fout) else ""
+        if fin:
+            fade += f"fade=t=in:st=0:d={fin}:alpha=1,"
+        if fout:
+            fade += f"fade=t=out:st={t1 - t0 - fout:.3f}:d={fout}:alpha=1,"
+        fc.insert(-2, f"[{base + k}:v]{fade}setpts=PTS-STARTPTS+{t0:.3f}/TB[bi{k}]")
         fc.insert(-2, f"[{cur}][bi{k}]overlay=eof_action=pass:repeatlast=0:"
                       f"enable='between(t,{t0:.3f},{t1 - 0.001:.3f})'[bo{k}]")
         cur = f'bo{k}'

@@ -45,7 +45,7 @@ fc = ["".join(fc) + f"concat=n={n}:v=1:a=1[vc][ac0]",
       f"[{n+2}:a]aresample=48000,volume=0.25,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s2]",
       "[vox][s1][s2]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.89[ac]",
       f"[{n}:v]format=rgba,fade=t=in:st=0.5:d=0.4:alpha=1,fade=t=out:st=5.0:d=0.4:alpha=1[lt]",
-      "[vc][lt]overlay=x=0:y='if(lt(t,0.5),24,if(lt(t,0.9),24*(1-(t-0.5)/0.4),0))':eval=frame:shortest=1:format=auto[vl]",
+      "[vc][lt]overlay=x=0:y='-230+if(lt(t,0.5),24,if(lt(t,0.9),24*(1-(t-0.5)/0.4),0))':eval=frame:shortest=1:format=auto[vl]",
       f"[vl]format=yuv420p,ass={O}captions.ass:fontsdir=/usr/share/fonts/opentype/inter[vo]"]
 
 caps = [('C9999', 1.86, 3.40, 'This speaker cost me'),
@@ -83,7 +83,7 @@ def ts(x):
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
        "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-       "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,660,1",
+       "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,330,1",
        "Style: Key,Inter Display,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,0,5,8,80,80,190,1", "",
        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 rows = []

@@ -156,7 +156,7 @@ AZ.render_all(jobs, workers=2)
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
        "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-       "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,660,1",
+       "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,330,1",
        "Style: Key,Inter Display,66,&H00FFFFFF,&H00FFFFFF,&H60000000,&H50000000,-1,0,0,0,100,100,0,0,1,1.6,4,8,80,80,190,1", "",
        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 for s, e, t in rows:
@@ -182,7 +182,7 @@ fc = ["".join(f"[{k}:v][{k}:a]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vc][
       "[vox][s1]" + "".join(f"[p{i}]" for i in range(len(ITEMS))) +
       f"amix=inputs={2 + len(ITEMS)}:duration=first:normalize=0,alimiter=limit=0.89[ac]",
       f"[{n}:v]format=rgba,fade=t=in:st={LT_IN:.2f}:d=0.4:alpha=1,fade=t=out:st={LT_IN+4.2:.2f}:d=0.4:alpha=1[lt]",
-      f"[vc][lt]overlay=x=0:y='if(lt(t,{LT_IN:.2f}),24,if(lt(t,{LT_IN+0.4:.2f}),24*(1-(t-{LT_IN:.2f})/0.4),0))':eval=frame:shortest=1:format=auto[vl]",
+      f"[vc][lt]overlay=x=0:y='-230+if(lt(t,{LT_IN:.2f}),24,if(lt(t,{LT_IN+0.4:.2f}),24*(1-(t-{LT_IN:.2f})/0.4),0))':eval=frame:shortest=1:format=auto[vl]",
       f"[vl]format=yuv420p,ass={O}captions.ass:fontsdir=/usr/share/fonts/opentype/inter[vo]"]
 cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y']
 for sf in segfiles:
@@ -196,8 +196,8 @@ BROLL = [(I1, I2, 'C0301', 0.5, 0.5, 1.0, 1.06),                                
          (I2, I3, 'C0304', 0.5, 0.5, 1.0, 1.06),                                   # 2. battery life
          (I3, tmap('C0256', 11.02), 'C0325', 14.0, 0.45, 1.0, 1.05),               # 3. quality of the sound
          (tmap('C0257', 37.40), tmap('C0257', 40.40), 'C0589', 3.0, 0.5, 1.0, 1.06),   # "...with Soundbox as well"
-         (tmap('C0257', 43.60), tmap('C0257', 46.40), 'C1231', 0.0, 0.45, 1.0, 1.04),  # "emotional journey for you"
-         (tmap('C0257', 46.40), tmap('C0257', 49.00), 'C1216', 0.6, 0.45, 1.0, 1.05)]  # "transport you to a time and a place"
+         (tmap('C0257', 43.60), tmap('C0257', 46.40), 'C0582', 6.0, 0.5, 1.0, 1.05, (0.35, 0)),  # "emotional journey for you" (soft dissolve in)
+         (tmap('C0257', 46.40), tmap('C0257', 49.00), 'C0679', 3.0, 0.5, 1.0, 1.05, (0, 0.35))]  # "transport you to a time and a place"
 fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',

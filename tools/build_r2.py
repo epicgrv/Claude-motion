@@ -13,18 +13,19 @@ WORDS = json.load(open(SC + 'drv/wav/r2w/words.json'))
 
 # (video_src, v_in, audio_src, a_in, dur, zoom keys [(t, z)], vertical focus, horizontal centre for 16:9 sources)
 segs = [
-    # Hook: question + "I get this question a lot ... connotation of cheap."  (16:9 Q&A take, cropped 9:16)
-    ('C0264', 126.55, 'C0264', 126.55, 12.75, [(0, 1.0), (4.0, 1.0), (4.5, 1.10), (12.75, 1.14)], 0.30, 0.50),
-    # Features over B-roll
-    ('C0636', 22.00, 'C0264', 179.95, 4.15, [(0, 1.0), (4.15, 1.08)], 0.50, None),   # "80 watts, 160 watts"
-    ('C0579', 37.50, 'C0264', 184.10, 3.35, [(0, 1.0), (3.35, 1.06)], 0.40, None),   # "free mics for karaoke"
-    ('C0573', 8.00, 'C0264', 187.45, 1.45, [(0, 1.04), (1.45, 1.10)], 0.50, None),   # "Bluetooth 5.3"
-    # Soundbox Pro + free mics
-    ('C0258', 20.15, 'C0258', 20.15, 6.30, [(0, 1.0), (6.30, 1.08)], 0.30, None),    # "with our Soundbox Pro ... mics free"
-    ('C0577', 21.00, 'C0258', 26.45, 5.55, [(0, 1.0), (5.55, 1.06)], 0.40, None),    # "...you can also sing along"
-    # Founder close
-    ('C0264', 145.55, 'C0264', 145.55, 20.50, [(0, 1.0), (11.8, 1.04), (12.3, 1.13), (20.50, 1.16)], 0.30, 0.50),
-    ('C0264', 169.10, 'C0264', 169.10, 2.75, [(0, 1.22), (2.75, 1.24)], 0.28, 0.50),  # punch: "not the vision for this company"
+    # Q + "I get this question a lot ... connotation of cheap. I in fact really try my best to not even think about the price"
+    ('C0264', 126.55, 'C0264', 126.55, 18.75, [(0, 1.0), (18.75, 1.04)], 0.30, 0.50),
+    # "As a founder it is my earnest goal to always build a world class product ... the market is the real judge."
+    ('C0264', 145.55, 'C0264', 145.55, 11.90, [(0, 1.0), (11.90, 1.04)], 0.30, 0.50),
+    # Proof: "So with 80 watts, 160 watts, with Bluetooth 5.3,"  (first mic mention cut: mics are covered below)
+    ('C0636', 22.00, 'C0264', 179.95, 4.15, [(0, 1.0), (4.15, 1.08)], 0.50, None),
+    ('C0573', 8.00, 'C0264', 187.45, 1.45, [(0, 1.04), (1.45, 1.10)], 0.50, None),
+    # "And with our Soundbox Pro ... mics that come free with this. So now ... you can also sing along."
+    ('C0258', 20.15, 'C0258', 20.15, 6.30, [(0, 1.0), (6.30, 1.08)], 0.30, None),
+    ('C0577', 21.00, 'C0258', 26.45, 5.55, [(0, 1.0), (5.55, 1.06)], 0.40, None),
+    # Close: "But to build something ... with the aim to be cheap, that is something I have not been born to do."
+    ('C0264', 157.70, 'C0264', 157.70, 8.40, [(0, 1.0), (8.40, 1.04)], 0.30, 0.50),
+    ('C0264', 169.10, 'C0264', 169.10, 2.75, [(0, 1.22), (2.75, 1.24)], 0.28, 0.50),  # "that's not the vision for this company at all."
 ]
 
 def zexpr(keys):
@@ -141,7 +142,7 @@ AZ.render_all(jobs, workers=2)
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0", "",
        "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-       "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,660,1",
+       "Style: Cap,Inter SemiBold,50,&H00F0F0F0,&H00F0F0F0,&H73505050,&H00000000,0,0,0,0,100,100,0,0,3,12,0,2,120,120,330,1",
        "Style: Key,Inter Display,66,&H00FFFFFF,&H00FFFFFF,&H60000000,&H50000000,-1,0,0,0,100,100,0,0,1,1.6,4,8,80,80,190,1", "",
        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 for s, e, t in rows:
@@ -154,27 +155,28 @@ for s0, e0, t in keys:
 open(O + 'captions.ass', 'w').write("\n".join(ass) + "\n")
 
 LT_IN = tmap('C0264', 130.70)   # lower third when he starts answering
-SFX_WHOOSH = segs[0][4] - 0.15  # into the first product B-roll
+SFX_WHOOSH = segs[0][4] + segs[1][4] - 0.15  # into the first product B-roll
 fc = ["".join(f"[{k}:v][{k}:a]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac0]",
       "[ac0]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[vox]",
       f"[{n+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.25,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s1]",
       "[vox][s1]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89[ac]",
       f"[{n}:v]format=rgba,fade=t=in:st={LT_IN:.2f}:d=0.4:alpha=1,fade=t=out:st={LT_IN+4.2:.2f}:d=0.4:alpha=1[lt]",
-      f"[vc][lt]overlay=x=0:y='if(lt(t,{LT_IN:.2f}),24,if(lt(t,{LT_IN+0.4:.2f}),24*(1-(t-{LT_IN:.2f})/0.4),0))':eval=frame:shortest=1:format=auto[vl]",
+      f"[vc][lt]overlay=x=0:y='-230+if(lt(t,{LT_IN:.2f}),24,if(lt(t,{LT_IN+0.4:.2f}),24*(1-(t-{LT_IN:.2f})/0.4),0))':eval=frame:shortest=1:format=auto[vl]",
       f"[vl]format=yuv420p,ass={O}captions.ass:fontsdir=/usr/share/fonts/opentype/inter[vo]"]
 cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y']
 for sf in segfiles:
     cmd += ['-i', sf]
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/whoosh.wav']
 import broll as BR
-BROLL = [(12.75, 15.20, 'C0588', 6.0, 0.5, 1.0, 1.06),  # "So with 80 watts" (Soundbox)
-         (9.00, 11.57, 'C0587', 6.0, 0.5, 1.0, 1.06),    # "local brand ... connotation"
-         (15.20, 16.90, 'C0648', 0.8, 0.5, 1.0, 1.06),   # "160 watts" (Soundbox Pro)
-         (21.81, 24.73, 'C0645', 3.0, 0.5, 1.0, 1.06),  # "with our Soundbox Pro, one step further"
-         (24.73, 28.00, 'C0578', 0.5, 0.5, 1.0, 1.05),   # "adding mics that come free with this"
-         (36.70, 39.48, 'C0674', 1.5, 0.5, 1.0, 1.06),   # "build a world class"
-         (39.48, 42.18, 'C0584', 4.0, 0.5, 1.02, 1.08),  # "product and then whatever"
-         (46.00, 49.62, 'C1216', 0.1, 0.45, 1.0, 1.05)]  # "to build something ... the aim to"
+BROLL = [(tmap('C0264', 135.90), tmap('C0264', 138.95), 'C0587', 6.0, 0.5, 1.0, 1.06),   # "why a local brand ... connotation of cheap"
+         (tmap('C0264', 141.20), tmap('C0264', 145.30), 'C0297', 2.0, 0.5, 1.0, 1.06),   # "not even think about the price while making something"
+         (tmap('C0264', 150.10), tmap('C0264', 152.60), 'C0674', 1.5, 0.5, 1.0, 1.06),   # "build a world class product"
+         (tmap('C0264', 152.60), tmap('C0264', 155.40), 'C0584', 4.0, 0.5, 1.02, 1.08),  # "and then whatever the price is"
+         (tmap('C0264', 179.95), tmap('C0264', 182.50), 'C0588', 6.0, 0.5, 1.0, 1.06),   # "So with 80 watts" (Soundbox)
+         (tmap('C0264', 182.50), tmap('C0264', 184.10), 'C0648', 0.8, 0.5, 1.0, 1.06),   # "160 watts" (Soundbox Pro)
+         (tmap('C0258', 20.15), tmap('C0258', 23.18), 'C0645', 3.0, 0.5, 1.0, 1.06),     # "with our Soundbox Pro, one step further"
+         (tmap('C0258', 23.18), tmap('C0258', 26.45), 'C0578', 0.5, 0.5, 1.0, 1.05),     # "adding mics that come free with this"
+         (tmap('C0264', 158.00), tmap('C0264', 161.40), 'C1216', 0.1, 0.45, 1.0, 1.05)]  # "to build something ... the aim to"
 fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
