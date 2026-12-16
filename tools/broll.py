@@ -19,7 +19,7 @@ def inject(fc, cmd, clips, lut, outdir):
     Renders each cutaway, adds it as an input and overlays it on [vc] -> [vb]."""
     jobs, files = [], []
     for k, (t0, t1, src, vi, fy, z0, z1, *_) in enumerate(clips):
-        d = t1 - t0
+        d = t1 - t0 + 0.04          # one spare frame so no base frame flashes at the cut
         vi = max(0.0, min(vi, src_dur(src) - d - 0.05))
         f = os.path.join(outdir, f'b{k}_{src}_{vi:.2f}_{d:.2f}.mov')
         files.append(f)
@@ -42,7 +42,7 @@ def inject(fc, cmd, clips, lut, outdir):
             fade += f"fade=t=out:st={t1 - t0 - fout:.3f}:d={fout}:alpha=1,"
         fc.insert(-2, f"[{base + k}:v]{fade}setpts=PTS-STARTPTS+{t0:.3f}/TB[bi{k}]")
         fc.insert(-2, f"[{cur}][bi{k}]overlay=eof_action=pass:repeatlast=0:"
-                      f"enable='between(t,{t0:.3f},{t1 - 0.001:.3f})'[bo{k}]")
+                      f"enable='between(t,{t0:.3f},{(t1 - 0.001) if fout else (t1 + 0.019):.3f})'[bo{k}]")
         cur = f'bo{k}'
     fc[-2] = fc[-2].replace('[vc][lt]', f'[{cur}][lt]')
     return fc, cmd

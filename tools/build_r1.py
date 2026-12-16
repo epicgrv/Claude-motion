@@ -135,7 +135,7 @@ for sf in segfiles:
 cmd += ['-loop', '1', '-framerate', '50', '-i', LT, '-i', SC + 'sfx/chaching.wav', '-i', SC + 'sfx/whoosh.wav']
 import broll as BR
 # Cutaways: product shots as soon as he starts on the product and its benefits.
-BROLL = [(9.37, 11.50, 'C0590', 6.9, 0.5, 1.0, 1.07),    # "different shapes, different sizes" (one shot)
+BROLL = [(9.37, 11.60, 'C0590', 6.9, 0.5, 1.0, 1.07),    # "different shapes, different sizes" (one shot)
          (15.75, 17.00, 'C0586', 6.0, 0.5, 1.0, 1.06),    # "4-inch bass driver"
          (17.00, 18.45, 'C0589', 4.0, 0.5, 1.02, 1.08),   # "and two tweeters"
          (18.45, 20.07, 'C0301', 0.6, 0.5, 1.0, 1.06),    # "It delivers 80 watts"

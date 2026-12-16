@@ -16,7 +16,9 @@ segs = [
     # Q + "I get this question a lot ... connotation of cheap. I in fact really try my best to not even think about the price"
     ('C0264', 126.55, 'C0264', 126.55, 18.75, [(0, 1.0), (18.75, 1.04)], 0.30, 0.50),
     # "As a founder it is my earnest goal to always build a world class product ... the market is the real judge."
-    ('C0264', 145.55, 'C0264', 145.55, 11.90, [(0, 1.0), (11.90, 1.04)], 0.30, 0.50),
+    ('C0264', 145.55, 'C0264', 145.55, 6.75, [(0, 1.0), (6.75, 1.023)], 0.30, 0.50),
+    # 0.55s dead pause after "product" removed (hidden under the B-roll)
+    ('C0264', 152.85, 'C0264', 152.85, 4.60, [(0, 1.024), (4.60, 1.04)], 0.30, 0.50),
     # Proof: "So with 80 watts, 160 watts, with Bluetooth 5.3,"  (first mic mention cut: mics are covered below)
     ('C0636', 22.00, 'C0264', 179.95, 4.15, [(0, 1.0), (4.15, 1.08)], 0.50, None),
     ('C0573', 8.00, 'C0264', 187.45, 1.45, [(0, 1.04), (1.45, 1.10)], 0.50, None),
