@@ -19,8 +19,8 @@ segs = [
     ('C0256', 23.00, 'C0256', 23.00, 2.64, [(0, 1.13), (2.64, 1.15)], 0.25, None),
     # "the three things that were non-negotiables for me were the quality of the components,"
     ('C0256', 2.62, 'C0256', 2.62, 4.68, [(0, 1.0), (4.68, 1.05)], 0.25, None),
-    # B-roll knobs: "the battery life and of course, the quality of the sound."
-    ('C0677', 1.00, 'C0256', 7.30, 3.72, [(0, 1.0), (3.72, 1.08)], 0.50, None),
+    # back on Rahul after the 1.3s battery shot
+    ('C0256', 7.30, 'C0256', 7.30, 3.72, [(0, 1.0), (3.72, 1.04)], 0.25, None),
     # "We believe in making world-class products ... with Soundbox as well."
     ('C0257', 27.80, 'C0257', 27.80, 12.60, [(0, 1.0), (12.60, 1.07)], 0.25, None),
     # "Good sound is meant to transport you, is meant to create an emotional journey for you"
@@ -193,7 +193,7 @@ for _ in ITEMS:
 import broll as BR
 I1, I2, I3 = (t for t, _ in ITEMS)
 BROLL = [(I1, I2, 'C0301', 0.5, 0.5, 1.0, 1.06),                                   # 1. quality of the components
-         (I2, I3, 'C0304', 0.5, 0.5, 1.0, 1.06),                                   # 2. battery life
+         (I2, I2 + 1.3, 'C0302', 0.3, 0.5, 1.0, 1.05),                             # 2. battery life (LED meter, 1.3s)
          (I3, tmap('C0256', 11.02), 'C0325', 14.0, 0.45, 1.0, 1.05),               # 3. quality of the sound
          (tmap('C0257', 37.40), tmap('C0257', 40.40), 'C0589', 3.0, 0.5, 1.0, 1.06),   # "...with Soundbox as well"
          (tmap('C0257', 43.60), tmap('C0257', 46.40), 'C0582', 6.0, 0.5, 1.0, 1.05, (0.35, 0)),  # "emotional journey for you" (soft dissolve in)
