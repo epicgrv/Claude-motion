@@ -191,7 +191,7 @@ BROLL = [(tmap('C0267', 11.60), tmap('C0267', 13.40), 'C0586', 6.0, 0.5, 1.0, 1.
          (tmap('C0264', 97.60), tmap('C0264', 98.70), 'C0584', 4.0, 0.5, 1.02, 1.07),  # "they enjoy it?"
          # drop it on my foot
          (tmap('C0267', 58.60), tmap('C0267', 60.95), 'C0317', 2.0, 0.4, 1.0, 1.05),   # "the Soundbox is just 2.5 kilos"
-         (tmap('C0267', 60.95), tmap('C0267', 63.40), 'C0674', 1.0, 0.5, 1.0, 1.06)]   # "the Soundbox Pro is about 5 kilos"
+         (tmap('C0267', 60.95), tmap('C0267', 63.40) + 0.04, 'C0674', 1.0, 0.5, 1.0, 1.06)]   # "the Soundbox Pro is about 5 kilos"
 fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
