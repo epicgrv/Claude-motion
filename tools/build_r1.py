@@ -42,7 +42,7 @@ for k in range(n):
 fc = ["".join(fc) + f"concat=n={n}:v=1:a=1[vc][ac0]",
       "[ac0]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[vox]",
       f"[{n+1}:a]aresample=48000,volume=0.35,adelay={int(SFX_CASH*1000)}|{int(SFX_CASH*1000)}[s1]",
-      f"[{n+2}:a]aresample=48000,volume=0.25,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s2]",
+      f"[{n+2}:a]aresample=48000,volume=0,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s2]",
       "[vox][s1][s2]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.89[ac]",
       f"[{n}:v]format=rgba,fade=t=in:st=0.5:d=0.4:alpha=1,fade=t=out:st=5.0:d=0.4:alpha=1[lt]",
       "[vc][lt]overlay=x=0:y='-230+if(lt(t,0.5),24,if(lt(t,0.9),24*(1-(t-0.5)/0.4),0))':eval=frame:shortest=1:format=auto[vl]",

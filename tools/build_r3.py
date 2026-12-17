@@ -26,7 +26,8 @@ segs = [
     # "Good sound is meant to transport you, is meant to create an emotional journey for you"
     ('C0257', 41.00, 'C0257', 41.00, 5.40, [(0, 1.12), (5.40, 1.15)], 0.25, None),
     # B-roll: "that can transport you to a time and a place that not even a time machine can do"
-    ('C0645', 2.00, 'C0257', 46.40, 5.86, [(0, 1.0), (5.86, 1.10)], 0.50, None),
+    ('C0645', 2.00, 'C0257', 46.40, 2.60, [(0, 1.0), (2.60, 1.04)], 0.50, None),   # covered by the C0648 cutaway
+    ('C0674', 0.60, 'C0257', 49.00, 3.26, [(0, 1.0), (3.26, 1.06)], 0.50, None),   # stable Soundbox Pro on wood table
     # "and that is what we hope to achieve with Soundbox."
     ('C0258', 16.50, 'C0258', 16.50, 3.30, [(0, 1.10), (3.30, 1.14)], 0.25, None),
 ]
@@ -176,8 +177,8 @@ LT_IN = 0.35                    # lower third on his first shot
 SFX_WHOOSH = sum(x[4] for x in segs[:6]) - 0.15  # into the "time machine" B-roll
 fc = ["".join(f"[{k}:v][{k}:a]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac0]",
       "[ac0]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[vox]",
-      f"[{n+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.25,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s1]",
-      *[f"[{n+2+i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.55,adelay={int(t*1000)}|{int(t*1000)}[p{i}]"
+      f"[{n+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s1]",
+      *[f"[{n+2+i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0,adelay={int(t*1000)}|{int(t*1000)}[p{i}]"
         for i, (t, _) in enumerate(ITEMS)],
       "[vox][s1]" + "".join(f"[p{i}]" for i in range(len(ITEMS))) +
       f"amix=inputs={2 + len(ITEMS)}:duration=first:normalize=0,alimiter=limit=0.89[ac]",
@@ -193,11 +194,11 @@ for _ in ITEMS:
 import broll as BR
 I1, I2, I3 = (t for t, _ in ITEMS)
 BROLL = [(I1, I2, 'C0301', 0.5, 0.5, 1.0, 1.06),                                   # 1. quality of the components
-         (I2, I2 + 1.3, 'C0302', 0.3, 0.5, 1.0, 1.05),                             # 2. battery life (LED meter, 1.3s)
+         (I2, I2 + 0.95, 'C0302', 0.3, 0.5, 1.0, 1.04),                            # 2. battery life (LED meter, 0.95s)
          (I3, tmap('C0256', 11.02), 'C0325', 14.0, 0.45, 1.0, 1.05),               # 3. quality of the sound
          (tmap('C0257', 37.40), tmap('C0257', 40.40), 'C0589', 3.0, 0.5, 1.0, 1.06),   # "...with Soundbox as well"
          (tmap('C0257', 43.60), tmap('C0257', 46.40), 'C0582', 6.0, 0.5, 1.0, 1.05, (0.35, 0)),  # "emotional journey for you" (soft dissolve in)
-         (tmap('C0257', 46.40), tmap('C0257', 49.00), 'C0679', 3.0, 0.5, 1.0, 1.05, (0, 0.35))]  # "transport you to a time and a place"
+         (tmap('C0257', 46.40), tmap('C0257', 49.00), 'C0648', 0.2, 0.5, 1.0, 1.05, (0, 0.35))]  # "transport you to a time and a place"
 fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',

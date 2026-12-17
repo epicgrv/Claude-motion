@@ -166,8 +166,8 @@ LT_IN = tmap('C0267', 6.0)      # lower third as he starts the first answer
 SFX_WHOOSH = sum(x[4] for x in segs[:2]) - 0.15  # into the first product B-roll
 fc = ["".join(f"[{k}:v][{k}:a]" for k in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac0]",
       "[ac0]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[vox]",
-      f"[{n+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.25,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s1]",
-      *[f"[{n+2+i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.45,adelay={int((q0+0.05)*1000)}|{int((q0+0.05)*1000)}[p{i}]"
+      f"[{n+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0,adelay={int(SFX_WHOOSH*1000)}|{int(SFX_WHOOSH*1000)}[s1]",
+      *[f"[{n+2+i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0,adelay={int((q0+0.05)*1000)}|{int((q0+0.05)*1000)}[p{i}]"
         for i, (q0, _, _) in enumerate(QS)],
       "[vox][s1]" + "".join(f"[p{i}]" for i in range(len(QS))) +
       f"amix=inputs={2 + len(QS)}:duration=first:normalize=0,alimiter=limit=0.89[ac]",
