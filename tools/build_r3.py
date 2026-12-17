@@ -29,7 +29,7 @@ segs = [
     ('C0645', 2.00, 'C0257', 46.40, 2.60, [(0, 1.0), (2.60, 1.04)], 0.50, None),   # covered by the C0648 cutaway
     ('C0674', 0.60, 'C0257', 49.00, 3.26, [(0, 1.0), (3.26, 1.06)], 0.50, None),   # stable Soundbox Pro on wood table
     # "and that is what we hope to achieve with Soundbox."
-    ('C0258', 16.50, 'C0258', 16.50, 3.30, [(0, 1.10), (3.30, 1.14)], 0.25, None),
+    ('C0258', 16.50, 'C0258', 16.50, 3.75, [(0, 1.10), (3.75, 1.145)], 0.25, None),   # +0.45s so "Soundbox" finishes before the end slide
 ]
 
 def zexpr(keys):
