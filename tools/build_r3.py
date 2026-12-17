@@ -197,8 +197,8 @@ BROLL = [(I1, I2, 'C0301', 0.5, 0.5, 1.0, 1.06),                                
          (I2, I2 + 0.95, 'C0302', 0.3, 0.5, 1.0, 1.04),                            # 2. battery life (LED meter, 0.95s)
          (I3, tmap('C0256', 11.02), 'C0325', 14.0, 0.45, 1.0, 1.05),               # 3. quality of the sound
          (tmap('C0257', 37.40), tmap('C0257', 40.40), 'C0589', 3.0, 0.5, 1.0, 1.06),   # "...with Soundbox as well"
-         (tmap('C0257', 43.60), tmap('C0257', 46.40), 'C0582', 6.0, 0.5, 1.0, 1.05, (0.35, 0)),  # "emotional journey for you" (soft dissolve in)
-         (tmap('C0257', 46.40), tmap('C0257', 49.00), 'C0648', 0.2, 0.5, 1.0, 1.05, (0, 0.35))]  # "transport you to a time and a place"
+         (tmap('C0257', 43.60), tmap('C0257', 46.40), 'C0582', 6.0, 0.5, 1.0, 1.05),  # "emotional journey for you" (hard cut)
+         (tmap('C0257', 46.40), tmap('C0257', 49.00), 'C0648', 0.2, 0.5, 1.0, 1.05)]  # hard cut  # "transport you to a time and a place"
 fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',

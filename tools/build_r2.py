@@ -175,9 +175,9 @@ BROLL = [(tmap('C0264', 135.90), tmap('C0264', 138.95), 'C0587', 6.0, 0.5, 1.0, 
          (tmap('C0264', 150.10), tmap('C0264', 155.40), 'C0584', 1.5, 0.5, 1.0, 1.07),   # "world class product and then whatever the price is" (one shot)  # "and then whatever the price is"
          (tmap('C0264', 179.95), tmap('C0264', 182.50), 'C0588', 6.0, 0.5, 1.0, 1.06),   # "So with 80 watts" (Soundbox)
          (tmap('C0264', 182.50), tmap('C0264', 184.10), 'C0648', 0.8, 0.5, 1.0, 1.06),   # "160 watts" (Soundbox Pro)
-         (tmap('C0258', 20.15), tmap('C0258', 23.18), 'C0645', 3.0, 0.5, 1.0, 1.06),     # "with our Soundbox Pro, one step further"
+         (tmap('C0258', 20.15), tmap('C0258', 23.18), 'C0674', 0.3, 0.5, 1.0, 1.05),  # steady Pro on wood table (was shaky C0645)     # "with our Soundbox Pro, one step further"
          (tmap('C0258', 23.18), tmap('C0258', 26.45), 'C0578', 0.5, 0.5, 1.0, 1.05),     # "adding mics that come free with this"
-         (tmap('C0264', 157.70), tmap('C0264', 161.40), 'C1216', 0.1, 0.45, 1.0, 1.05)]  # "to build something ... the aim to"
+         (tmap('C0264', 157.70), tmap('C0264', 160.70), 'C1216', 0.0, 0.45, 1.0, 1.05)]  # "to build something ... the aim to"
 fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
 cmd += ['-filter_complex', ";".join(fc), '-map', '[vo]', '-map', '[ac]', '-t', f'{total:.3f}',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
