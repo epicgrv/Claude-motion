@@ -140,6 +140,7 @@ BROLL = [(9.37, 11.60, 'C0590', 6.9, 0.5, 1.0, 1.07),    # "different shapes, di
          (17.00, 18.45, 'C0589', 4.0, 0.5, 1.02, 1.08),   # "and two tweeters"
          (18.45, 20.07, 'C0301', 0.6, 0.5, 1.0, 1.06),    # "It delivers 80 watts"
          (20.07, 21.95, 'C0304', 0.4, 0.5, 1.0, 1.06),    # "10-hour battery life"
+         (21.95, 24.15, 'C0588', 10.0, 0.5, 1.0, 1.05),  # "and trust me, when you put this on"
          (24.15, 25.80, 'C0325', 14.0, 0.45, 1.0, 1.05),  # "you'll feel every bit of it"
          (27.30, 29.10, 'C0310', 1.5, 0.4, 1.0, 1.05)]    # "you don't need to spend 1 crore to get this"
 fc, cmd = BR.inject(fc, cmd, BROLL, LUT, O)
